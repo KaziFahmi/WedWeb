@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wedding Invitation — Fahmi Kazi Md & Eashrat Jahan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/invitation.css') }}">
+</head>
+<body class="invite-body">
+  <main class="invite-experience" id="inviteShell">
+    <!-- 1. Full-bleed Envelope Entry -->
+    <section class="chapter envelope-chapter" id="envelopeStage" aria-label="Invitation Envelope">
+      <div class="envelope-stage-inner">
+        <div class="envelope-frame">
+          <svg class="envelope-flaps" viewBox="0 0 800 540" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="paperFlapTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ede1c9"/>
+                <stop offset="100%" stop-color="#d7c298"/>
+              </linearGradient>
+              <linearGradient id="paperFlapSide" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f7f0e2"/>
+                <stop offset="100%" stop-color="#e3d2b0"/>
+              </linearGradient>
+              <linearGradient id="goldHairline" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8c6827"/>
+                <stop offset="50%" stop-color="#ebd399"/>
+                <stop offset="100%" stop-color="#8c6827"/>
+              </linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="800" height="540" fill="#f7f1e5"/>
+            <polygon points="0,0 400,295 0,540" fill="url(#paperFlapSide)" opacity="0.72"/>
+            <polygon points="800,0 400,295 800,540" fill="url(#paperFlapSide)" opacity="0.72"/>
+            <polygon points="0,540 400,255 800,540" fill="#efe4ce"/>
+            <polygon points="0,0 800,0 400,305" fill="url(#paperFlapTop)"/>
+
+            <polyline points="0,0 400,305 800,0" fill="none" stroke="url(#goldHairline)" stroke-width="2"/>
+            <line x1="0" y1="540" x2="400" y2="255" stroke="url(#goldHairline)" stroke-width="1.25" opacity="0.75"/>
+            <line x1="800" y1="540" x2="400" y2="255" stroke="url(#goldHairline)" stroke-width="1.25" opacity="0.75"/>
+            <rect x="14" y="14" width="772" height="512" fill="none" stroke="url(#goldHairline)" stroke-width="1" opacity="0.55"/>
+          </svg>
+
+          <div class="envelope-address">
+            <h1 class="guest-name">Hello {{ guest_name }}</h1>
+            <p class="micro-label gold-text">You Are Invited</p>
+            <p class="address-pre">To the wedding celebration of Fahmi and Anne</p>
+          </div>
+
+          <button
+            type="button"
+            class="wax-seal-btn"
+            id="openEnvelopeBtn"
+            aria-expanded="false"
+            aria-controls="invitationChapters"
+            aria-label="Open wedding invitation for {{ guest_name }}"
+          >
+            <svg class="seal-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <radialGradient id="waxGrad" cx="32%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#f2dcab"/>
+                  <stop offset="48%" stop-color="#b89246"/>
+                  <stop offset="100%" stop-color="#694c19"/>
+                </radialGradient>
+              </defs>
+              <circle cx="60" cy="60" r="54" fill="url(#waxGrad)" stroke="#f6e7c4" stroke-width="1.5" stroke-opacity="0.65"/>
+              <circle cx="60" cy="60" r="43" fill="none" stroke="#3c290c" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.45"/>
+              <path d="M60 22 C55 32, 57 38, 60 44 C63 38, 65 32, 60 22 Z" fill="#fff7e2" opacity="0.75"/>
+              <text x="60" y="72" text-anchor="middle" class="seal-svg-text">F & E</text>
+            </svg>
+          </button>
+
+          <div class="envelope-footer-copy">
+            <p class="tap-hint">Tap the wax seal to open</p>
+            <p class="couple-caption">Fahmi Kazi Md & Eashrat Jahan</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Opened Editorial Chapters -->
+    <div class="invitation-chapters" id="invitationChapters">
+      <!-- 2. Invocation & Blessing -->
+      <section class="chapter theme-cream invocation-chapter">
+        <div class="chapter-inner">
+          <svg class="lantern-svg" viewBox="0 0 360 120" aria-hidden="true">
+            <line x1="72" y1="0" x2="72" y2="34" stroke="#b38d42" stroke-width="1.2"/>
+            <path d="M60 34 Q72 26 84 34 L88 74 Q72 88 56 74 Z" fill="none" stroke="#b38d42" stroke-width="1.4"/>
+            <line x1="180" y1="0" x2="180" y2="20" stroke="#b38d42" stroke-width="1.2"/>
+            <path d="M164 20 Q180 10 196 20 L202 82 Q180 102 158 82 Z" fill="none" stroke="#b38d42" stroke-width="1.6"/>
+            <line x1="288" y1="0" x2="288" y2="34" stroke="#b38d42" stroke-width="1.2"/>
+            <path d="M276 34 Q288 26 300 34 L304 74 Q288 88 272 74 Z" fill="none" stroke="#b38d42" stroke-width="1.4"/>
+          </svg>
+
+          <div class="arch-frame">
+            <p class="arabic-bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+            <p class="bismillah-sub">In the name of Allah, the Most Gracious, the Most Merciful</p>
+            <div class="hairline-rule" aria-hidden="true"></div>
+            <p class="guest-greeting">For {{ guest_name }}</p>
+          </div>
+
+          <a class="scroll-cue" href="#coupleChapter">
+            <span>Scroll to Continue</span>
+            <span class="cue-arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 3. Couple & Parentage Block -->
+      <section class="chapter theme-linen couple-chapter" id="coupleChapter">
+        <div class="chapter-inner framed-editorial">
+          <p class="arabic-verse" lang="ar" dir="rtl">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا</p>
+          <p class="verse-translation">
+            “And among His signs is that He created for you mates from among yourselves,
+            that you may dwell in tranquility with them.”
+          </p>
+
+          <p class="micro-label gold-text">Together With Their Families</p>
+
+          <div class="couple-block">
+            <div class="partner-row">
+              <span class="script-name">Fahmi Kazi Md</span>
+              <span class="parentage">Son of Kazi Faizul Kabir & Faizun Nessa</span>
+            </div>
+            <div class="ornament-divider" aria-hidden="true"><span>&</span></div>
+            <div class="partner-row">
+              <span class="script-name">Eashrat Jahan Anne</span>
+              <span class="parentage">Daughter of Mohammad Amadul Haque & Marufa Khatun</span>
+            </div>
+          </div>
+
+          <p class="invite-statement">Joyfully invite you to celebrate their wedding</p>
+        </div>
+      </section>
+
+      <!-- 4 & 4.5. Date, Time & Countdown Band -->
+      <section class="chapter theme-espresso datetime-chapter" id="datetimeChapter">
+        <div class="chapter-inner">
+          <p class="micro-label foil-text">Save The Date</p>
+          <h2 class="section-heading light-heading">Thursday, January 14, 2027</h2>
+          <p class="time-hero foil-text">At 7:00 PM</p>
+
+          <div class="schedule-columns" aria-label="Event Schedule">
+            <div class="schedule-item">
+              <span class="schedule-time">07:00 PM</span>
+              <span class="schedule-title">Welcome Ceremony</span>
+            </div>
+            <div class="schedule-item">
+              <span class="schedule-time">08:00 PM</span>
+              <span class="schedule-title">Dinner</span>
+            </div>
+            <div class="schedule-item">
+              <span class="schedule-time">09:00 PM</span>
+              <span class="schedule-title">Celebration</span>
+            </div>
+          </div>
+
+          <div class="countdown-panel" data-target="2027-01-14T19:00:00+06:00" aria-live="polite">
+            <p class="micro-label foil-text">Counting Down Until The Celebration</p>
+            <div class="countdown-row" id="countdownGrid">
+              <div class="countdown-cell"><span id="cdDays">--</span><small>Days</small></div>
+              <div class="countdown-cell"><span id="cdHours">--</span><small>Hours</small></div>
+              <div class="countdown-cell"><span id="cdMinutes">--</span><small>Minutes</small></div>
+              <div class="countdown-cell"><span id="cdSeconds">--</span><small>Seconds</small></div>
+            </div>
+            <p class="countdown-status" id="countdownStatus" hidden></p>
+          </div>
+          <p class="schedule-disclaimer">
+            Timings are approximate and may shift slightly throughout the evening.
+          </p>
+
+        </div>
+      </section>
+
+      <!-- 5 & 5.5. Venue Card + Map Action -->
+      <section class="chapter theme-cream venue-chapter" id="venueChapter">
+        <div class="chapter-inner">
+          <p class="micro-label gold-text">The Venue</p>
+          <div class="venue-stationery">
+            <div class="pin-mark" aria-hidden="true">◆</div>
+            <h2 class="venue-name">Blue Sky Convention Hall</h2>
+            <p class="venue-address">Begum Rokeya Avenue, Agargaon, Dhaka</p>
+            <div class="hairline-rule" aria-hidden="true"></div>
+            <p class="venue-note">Your presence will make our day complete.</p>
+            <a
+              class="editorial-btn foil-btn"
+              href="https://maps.app.goo.gl/MYzJLfi2MMGY6hpUA"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Location on Map
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Contacts / Questions -->
+      <section class="chapter theme-linen contacts-chapter" id="contactsChapter">
+        <div class="chapter-inner">
+          <p class="micro-label gold-text">Any Questions?</p>
+          <h2 class="section-heading">Family Contacts</h2>
+          <p class="section-lead">Reach out to either family for directions or assistance.</p>
+
+          <div class="contacts-grid">
+            <article class="contact-row">
+              <div class="contact-meta">
+                <h3>Kazi Ifrat</h3>
+                <p>Groom’s Sister · +880 1676-103236</p>
+              </div>
+              <div class="contact-links">
+                <a class="hairline-btn" href="tel:+8801676103236">Call</a>
+                <a class="hairline-btn" href="https://wa.me/8801676103236" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              </div>
+            </article>
+
+            <article class="contact-row">
+              <div class="contact-meta">
+                <h3>Taohidul Islam</h3>
+                <p>Bride’s Brother · +880 1601-794808</p>
+              </div>
+              <div class="contact-links">
+                <a class="hairline-btn" href="tel:+8801601794808">Call</a>
+                <a class="hairline-btn" href="https://wa.me/8801601794808" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Private Wishes Form -->
+      <section class="chapter theme-espresso wishes-chapter" id="wishesChapter">
+        <div class="chapter-inner">
+          <p class="micro-label foil-text">Leave A Private Note</p>
+          <h2 class="section-heading light-heading">Send Your Wishes</h2>
+          <p class="section-lead light-lead">
+            Your note stays private for Fahmi, Eashrat, and the admin dashboard.
+          </p>
+
+          {% if wish_saved %}
+            <div class="preview-notice" role="status">
+              Preview mode: your wish wasn’t saved to the database yet.
+            </div>
+          {% endif %}
+
+          <form class="editorial-form" method="post" action="#" enctype="multipart/form-data">
+            <label class="editorial-field">
+              <span>Your Name</span>
+              <input type="text" name="sender_name" value="{{ guest_name }}" required>
+            </label>
+
+            <label class="editorial-field">
+              <span>Your Blessing or Message</span>
+              <textarea name="message" rows="4" placeholder="Write a prayer, memory, or note..." required></textarea>
+            </label>
+
+            <label class="editorial-field">
+              <span>Photo Attachment (Optional)</span>
+              <input type="file" name="wish_photo" accept="image/png,image/jpeg,image/webp">
+            </label>
+
+            <button type="submit" class="editorial-btn foil-btn full-width">Send Private Wish</button>
+          </form>
+
+          <footer class="chapter-footer">
+            <p>Fahmi Kazi Md & Eashrat Jahan · January 14, 2027</p>
+            <button type="button" class="ghost-action" id="closeEnvelopeBtn">Fold Envelope Again</button>
+          </footer>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/invitation.js') }}"></script>
+</body>
+</html>
