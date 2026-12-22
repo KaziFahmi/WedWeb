@@ -29,6 +29,11 @@
           <p class="dash-subtitle">Manage invitations, copy links, edit details, and review private wishes.</p>
         </div>
         <div class="dash-toolbar">
+          <a class="btn-outline-dark" id="downloadTemplateBtn" href="/admin/guests/template" download>
+            Download Template
+          </a>
+          <button type="button" class="btn-outline-dark" id="openImportExcelBtn">Import Excel</button>
+          <input type="file" id="importExcelInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           <button type="button" class="btn-gold" id="openAddGuestBtn">Add Guest</button>
         </div>
       </div>
@@ -42,6 +47,10 @@
           </div>
         {% endif %}
       {% endwith %}
+
+      <div class="flash-stack" id="importStatusStack" role="status" aria-live="polite" hidden>
+        <div class="flash flash-success" id="importStatusMessage"></div>
+      </div>
 
       <div class="table-controls">
         <label class="search-field">

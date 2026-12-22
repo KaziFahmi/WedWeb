@@ -7,6 +7,12 @@
   const countLabel = document.getElementById("guestCountLabel");
   const paginationMetaLabel = document.getElementById("paginationMetaLabel");
 
+  // Excel import controls
+  const openImportBtn = document.getElementById("openImportExcelBtn");
+  const importInput = document.getElementById("importExcelInput");
+  const importStatusStack = document.getElementById("importStatusStack");
+  const importStatusMessage = document.getElementById("importStatusMessage");
+
   // Add Guest modal
   const addModal = document.getElementById("addGuestModal");
   const addForm = document.getElementById("addGuestForm");
@@ -48,6 +54,7 @@
   let snapshot = null;
   let expectedUninviteName = "";
   let isSavingGuest = false;
+  let isImportingExcel = false;
   let reopenGuestModalOnCancel = false;
 
   const parseNonNegInt = (val, fallback = 0) => {
@@ -73,6 +80,14 @@
     if (!el) return;
     el.textContent = "";
     el.hidden = true;
+  };
+
+  const showImportBanner = (message, isError = false) => {
+    if (!importStatusStack || !importStatusMessage) return;
+    importStatusMessage.textContent = message;
+    importStatusMessage.classList.toggle("flash-error", isError);
+    importStatusMessage.classList.toggle("flash-success", !isError);
+    importStatusStack.hidden = false;
   };
 
   const buildInviteUrl = (token) => `${baseUrl}/invitation/${encodeURIComponent(token)}`;
@@ -223,7 +238,7 @@
     tr.dataset.name = guest.name || "";
     tr.dataset.email = guest.email || "";
     tr.dataset.phone = guest.phone || "";
-    tr.dataset.wish = guest.wish || "";
+    tr.dataset.wish = guest.wishes || guest.wish || "";
 
     const slTd = document.createElement("td");
     slTd.className = "col-sl";
@@ -311,6 +326,72 @@
       if (cancelEditBtn) cancelEditBtn.disabled = false;
     }
   };
+
+  // Excel file picker & upload
+  openImportBtn?.addEventListener("click", () => {
+    if (isImportingExcel || !importInput) return;
+    importInput.value = "";
+    importInput.click();
+  });
+
+  importInput?.addEventListener("change", async () => {
+    const file = importInput.files?.[0];
+    if (!file || isImportingExcel) return;
+
+    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+      showImportBanner("Please select an .xlsx spreadsheet file.", true);
+      return;
+    }
+
+    isImportingExcel = true;
+    if (openImportBtn) {
+      openImportBtn.disabled = true;
+      openImportBtn.textContent = "Importing...";
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await fetch("/admin/guests/import", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showImportBanner(data.error || "Excel import failed.", true);
+        return;
+      }
+
+      const created = Array.isArray(data.created) ? data.created : [];
+      const skipped = Number.isFinite(data.skipped) ? data.skipped : 0;
+
+      if (created.length > 0 && tableBody) {
+        tableBody.querySelector("tr.empty-row")?.remove();
+        created.forEach((guest) => {
+          const existingRows = tableBody.querySelectorAll("tr.guest-row").length;
+          const nextSl = getPageOffset() + existingRows + 1;
+          tableBody.appendChild(createGuestRow(guest, nextSl));
+        });
+        totalGuests += created.length;
+        tableBody.dataset.totalGuests = String(totalGuests);
+        applySearchFilter();
+      }
+
+      const summary = skipped > 0
+        ? `Imported ${created.length} ${created.length === 1 ? "guest" : "guests"} (${skipped} skipped).`
+        : `Imported ${created.length} ${created.length === 1 ? "guest" : "guests"}.`;
+      showImportBanner(summary, false);
+    } catch {
+      showImportBanner("Network error while importing Excel file.", true);
+    } finally {
+      isImportingExcel = false;
+      if (openImportBtn) {
+        openImportBtn.disabled = false;
+        openImportBtn.textContent = "Import Excel";
+      }
+    }
+  });
 
   const dismissUninviteModal = () => {
     const shouldReopenGuest = reopenGuestModalOnCancel && activeRow && guestModal;

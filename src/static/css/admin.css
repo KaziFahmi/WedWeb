@@ -282,6 +282,23 @@ body.admin-body {
   margin-top: 16px;
 }
 
+.flash-stack[hidden] {
+  display: none;
+}
+
+.dash-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+a.btn-outline-dark {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .pagination-meta {
   margin: 0;
   font-family: "Montserrat", sans-serif;
@@ -635,4 +652,11 @@ dialog.admin-dialog::backdrop {
   .guest-table td.col-actions button {
     width: 100%;
   }
+}
+
+.dash-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
