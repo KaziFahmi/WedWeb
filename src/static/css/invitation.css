@@ -586,6 +586,51 @@ body.invite-body {
   border-color: #f0d89e;
 }
 
+.wish-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.wish-actions .ghost-action {
+  margin-top: 0;
+}
+
+.wish-saved-quote,
+#wishSavedText {
+  margin: 0 0 28px;
+  padding: 20px 24px;
+  border-left: 2px solid var(--gold-mid);
+  background: var(--espresso-elev);
+  color: var(--cream);
+  font-size: clamp(1.3rem, 2.8vw, 1.75rem);
+  font-style: italic;
+  line-height: 1.55;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wish-feedback {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: rgba(245, 237, 224, 0.78);
+}
+
+#wishSentFeedback {
+  margin-bottom: 20px;
+}
+
+.wish-feedback[data-state="ok"] {
+  color: #c8dfc2;
+}
+
+.wish-feedback[data-state="error"] {
+  color: #f3a69d;
+}
+
 .preview-notice {
   margin-bottom: 24px;
   padding: 14px 18px;
