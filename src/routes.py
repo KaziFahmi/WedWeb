@@ -1,14 +1,80 @@
-from flask import Response, render_template, request, redirect, url_for, flash
+from flask import render_template, request, redirect, url_for, flash, send_file
 from models import Admin, Guest
-from services import get_username_from_token, generate_guest_token, json_response
+from services import get_username_from_token, generate_guest_token, json_response, get_workbook_from_file, validate_header, get_rows_to_import
 from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy.exc import IntegrityError
+from pathlib import Path
 
 def register_routes(app, db, bcrypt):
-
-
-    @app.route("/")
+    @app.route("/", methods=['GET', 'POST'])
     def index():
+        if request.method == "POST":
+            EXPECTED_HEADERS = ["Name", "Email", "Phone"]
+            MAX_IMPORT_ROWS = 500  
+            
+            upload = request.files.get("file")
+            wb = get_workbook_from_file(upload)
+            if validate_header(wb, EXPECTED_HEADERS) == False:
+                return json_response(
+                    {
+                        "error": "Invalid columns. Row 1 must have exact headers: Name, Email, Phone (no missing or extra columns)."
+                    },
+                    400,
+                )
+            rows_to_import = get_rows_to_import(wb, MAX_IMPORT_ROWS)
+
+            # Validate & build Guest objects with server-side tokens
+            created_guests = []
+            skipped = 0
+    
+            for _row_idx, name, email, phone in rows_to_import:
+                if not name:
+                    skipped += 1
+                    continue
+    
+                guest = Guest(
+                    token=generate_guest_token(),
+                    name=name,
+                    email=email,
+                    phone=phone,
+                )
+                db.session.add(guest)
+                created_guests.append(guest)
+    
+            if not created_guests:
+                db.session.rollback()
+                return json_response(
+                    {"error": "All rows were missing a Name and were skipped."},
+                    400,
+                )
+    
+            try:
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()
+                return json_response(
+                    {"error": "Token collision occurred during import. Please retry."},
+                    409,
+                )
+    
+            return json_response(
+                {
+                    "created": [
+                        {
+                            "pid": g.pid,
+                            "token": g.token,
+                            "name": g.name,
+                            "email": g.email or "",
+                            "phone": g.phone or "",
+                            "wishes": g.wishes or "",
+                        }
+                        for g in created_guests
+                    ],
+                    "skipped": skipped,
+                },
+                201,
+            )
+        
         return render_template("index.html")
 
     @app.route("/invitation/", defaults={"token":None}, methods=["GET", "POST"])
@@ -208,4 +274,79 @@ def register_routes(app, db, bcrypt):
                 }
             },
             200
+        )
+
+    @app.route("/admin/guests/template", methods=['GET'])
+    @login_required
+    def download_guest_template():
+        filepath = Path(app.root_path) / "static" / "templates" / "guest_template.xlsx"
+        return send_file(
+            path_or_file=filepath,
+            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            as_attachment=True
+        )
+
+    @app.route("/admin/guests/import", methods=["POST"])
+    @login_required
+    def import_guests_excel():
+        EXPECTED_HEADERS = ["Name", "Email", "Phone"]
+        MAX_IMPORT_ROWS = 500  
+        
+        upload = request.files.get("file")
+
+        try:
+            ws = get_workbook_from_file(upload)
+        except ValueError as exc:
+            return json_response({"error": str(exc)}, 400)
+        
+        if not validate_header(ws, EXPECTED_HEADERS):
+            return json_response(
+                {
+                    "error": "Invalid columns. Row 1 must have exact headers: Name, Email, Phone (no missing or extra columns)."
+                },
+                400,
+            )
+
+        try:
+            rows_to_import = get_rows_to_import(ws, MAX_IMPORT_ROWS)
+        except ValueError as exc:
+            return json_response({"error": str(exc)}, 400)
+
+        # Validate & build Guest objects with server-side tokens
+        created_guests = []
+
+        for _row_idx, name, email, phone in rows_to_import:
+            guest = Guest(
+                token=generate_guest_token(),
+                name=name,
+                email=email,
+                phone=phone,
+            )
+            db.session.add(guest)
+            created_guests.append(guest)
+
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            return json_response(
+                {"error": "Token collision occurred during import. Please retry."},
+                409,
+            )
+
+        return json_response(
+            {
+                "created": [
+                    {
+                        "pid": g.pid,
+                        "token": g.token,
+                        "name": g.name,
+                        "email": g.email or "",
+                        "phone": g.phone or "",
+                        "wishes": g.wishes or "",
+                    }
+                    for g in created_guests
+                ],
+            },
+            201,
         )
