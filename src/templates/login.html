@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login — Wedding RSVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+  <main class="auth-wrap">
+    <section class="auth-card" aria-label="Admin Sign In">
+      <p class="eyebrow">Wedding Desk</p>
+      <h1 class="auth-title">Admin Sign In</h1>
+      <p class="auth-subtitle">Sign in as <strong>admin</strong> to manage guests, imports, and private wishes.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages or error %}
+          <div class="flash-stack" role="alert" aria-live="polite">
+            {% if error %}
+              <div class="flash flash-error">{{ error }}</div>
+            {% endif %}
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form class="admin-form" method="post" action="{{ url_for('login') }}">
+        <label class="field">
+          <span>Password</span>
+          <input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            {% if error %}aria-invalid="true"{% endif %}
+            required
+            autofocus
+          >
+        </label>
+
+        <button type="submit" class="btn-gold full">Sign In</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
