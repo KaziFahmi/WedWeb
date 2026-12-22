@@ -1,0 +1,52 @@
+<dialog class="admin-dialog" id="guestModal" aria-labelledby="guestModalTitle">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow" id="guestModalEyebrow">Guest Record</p>
+        <h2 class="dialog-title" id="guestModalTitle">Guest Details</h2>
+      </div>
+      <button type="button" class="dialog-close" id="closeGuestModalBtn" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div class="dialog-alert" id="guestModalAlert" role="alert" hidden></div>
+
+    <form id="guestModalForm" class="admin-form" novalidate>
+      <input type="hidden" id="guestPidInput" name="pid">
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Name</span>
+          <input type="text" id="guestNameInput" name="name" required maxlength="120" readonly>
+        </label>
+
+        <label class="field">
+          <span>Token</span>
+          <input type="text" id="guestTokenInput" name="token" readonly disabled>
+        </label>
+
+        <label class="field">
+          <span>Email (Optional)</span>
+          <input type="email" id="guestEmailInput" name="email" placeholder="—" maxlength="160" readonly>
+        </label>
+
+        <label class="field">
+          <span>Phone (Optional)</span>
+          <input type="text" id="guestPhoneInput" name="phone" placeholder="—" maxlength="40" readonly>
+        </label>
+      </div>
+
+      <section class="wish-box" id="guestWishSection" aria-label="Personal Message">
+        <span class="wish-label">Personal Message</span>
+        <p class="wish-text" id="guestWishText">This person hasn't left you any message yet.</p>
+      </section>
+
+      <div class="dialog-footer" id="guestModalActions">
+        <button type="button" class="btn-danger-outline" id="openUninviteBtn">Uninvite</button>
+        <div class="dialog-footer-right">
+          <button type="button" class="btn-outline-dark" id="cancelEditBtn" hidden>Cancel</button>
+          <button type="button" class="btn-outline-dark" id="toggleEditBtn" data-mode="view">Edit</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</dialog>

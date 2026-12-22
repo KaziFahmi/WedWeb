@@ -20,10 +20,11 @@ class Guest(db.Model):
     __tablename__ = "guest"
 
     pid = db.Column(db.Integer, primary_key=True)
-    token = db.Column(db.String, unique=True, index=True)
+    token = db.Column(db.String, unique=True, index=True, nullable=False)
     name = db.Column(db.String, nullable=False)
     email = db.Column(db.String)
     phone = db.Column(db.String)
+    wishes = db.Column(db.String)
 
     def __repr__(self):
         return f'Guest: Name = {self.name}, Email: {self.email}, Phone: {self.phone}'

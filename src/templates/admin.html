@@ -1,1 +1,148 @@
-<h1>Admin Dashboard</h1>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard — WedWeb</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body" data-base-url="{{ public_base_url or '' }}">
+  <header class="admin-topbar">
+    <span class="brand">Wedding Desk</span>
+    <nav class="topbar-actions" aria-label="Admin Navigation">
+      <a class="link-muted" href="{{ url_for('change_password') }}">Change Password</a>
+      <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+        <button type="submit" class="btn-ghost">Log Out</button>
+      </form>
+    </nav>
+  </header>
+
+  <main class="dash-wrap">
+    <section class="dash-card" aria-label="Guest Management">
+      <div class="dash-header">
+        <div>
+          <p class="eyebrow">Guest Registry</p>
+          <h1 class="dash-title">Admin Dashboard</h1>
+          <p class="dash-subtitle">Manage invitations, copy links, edit details, and review private wishes.</p>
+        </div>
+        <div class="dash-toolbar">
+          <button type="button" class="btn-gold" id="openAddGuestBtn">Add Guest</button>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" role="alert" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="table-controls">
+        <label class="search-field">
+          <span class="sr-only">Search guests</span>
+          <input
+            type="search"
+            id="guestSearchInput"
+            placeholder="Filter by name, token, email, or phone..."
+            autocomplete="off"
+          >
+        </label>
+        <p class="guest-count" id="guestCountLabel">
+          {{ pagination.total }} {{ "guest" if pagination.total == 1 else "guests" }}
+        </p>
+      </div>
+
+      <div class="table-shell">
+        <table class="guest-table" id="guestTable">
+          <thead>
+            <tr>
+              <th scope="col" class="col-sl">Sl</th>
+              <th scope="col">Name</th>
+              <th scope="col" class="col-actions">Invitation Link</th>
+              <th scope="col" class="col-actions">Details</th>
+            </tr>
+          </thead>
+          {% set offset = (pagination.page - 1) * pagination.per_page %}
+          <tbody
+            data-page-offset="{{ offset }}"
+            data-total-guests="{{ pagination.total }}"
+            data-current-page="{{ pagination.page }}"
+          >
+            {% for guest in guests %}
+              {% set row_sl = offset + loop.index %}
+              <tr
+                class="guest-row"
+                data-pid="{{ guest.pid }}"
+                data-base-sl="{{ row_sl }}"
+                data-token="{{ guest.token or '' }}"
+                data-name="{{ guest.name }}"
+                data-email="{{ guest.email or '' }}"
+                data-phone="{{ guest.phone or '' }}"
+                data-wish="{{ guest.wishes or '' }}"
+              >
+                <td class="col-sl" data-label="Sl">{{ row_sl }}</td>
+                <td class="col-name" data-label="Name">{{ guest.name }}</td>
+                <td class="col-actions" data-label="Invitation Link">
+                  <button
+                    type="button"
+                    class="btn-outline copy-link-btn"
+                    data-token="{{ guest.token or '' }}"
+                  >
+                    Copy Link
+                  </button>
+                </td>
+                <td class="col-actions" data-label="Details">
+                  <button
+                    type="button"
+                    class="btn-outline view-edit-btn"
+                    data-pid="{{ guest.pid }}"
+                  >
+                    View / Edit
+                  </button>
+                </td>
+              </tr>
+            {% else %}
+              <tr class="empty-row">
+                <td colspan="4">No guests invited yet. Use <strong>Add Guest</strong> to create the first invitation.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if pagination.total > 0 %}
+        <nav class="pagination-bar" aria-label="Guest list pagination">
+          <p class="pagination-meta" id="paginationMetaLabel">
+            Page {{ pagination.page }} of {{ pagination.pages }} ({{ pagination.total }} total)
+          </p>
+          <div class="pagination-actions">
+            {% if pagination.has_prev %}
+              <a class="btn-outline-dark" href="{{ url_for('admin', page=pagination.prev_num) }}">Previous</a>
+            {% else %}
+              <span class="btn-outline-dark btn-disabled" aria-disabled="true">Previous</span>
+            {% endif %}
+
+            {% if pagination.has_next %}
+              <a class="btn-outline-dark" href="{{ url_for('admin', page=pagination.next_num) }}">Next</a>
+            {% else %}
+              <span class="btn-outline-dark btn-disabled" aria-disabled="true">Next</span>
+            {% endif %}
+          </div>
+        </nav>
+      {% endif %}
+    </section>
+  </main>
+
+  {% include "_guest_modal.html" %}
+  {% include "_uninvite_modal.html" %}
+  {% include "_add_guest_modal.html" %}
+
+  <script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+</body>
+</html>
