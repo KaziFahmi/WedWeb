@@ -1,46 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Upload Guest List</title>
-  <style>
-    body {
-      font-family: system-ui, sans-serif;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      margin: 0;
-    }
-    button {
-      padding: 0.75rem 1.25rem;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wedding Invitation Lookup — Fahmi Kazi Md & Eashrat Jahan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
 </head>
-<body>
-  <form id="uploadForm" action="/" method="POST" enctype="multipart/form-data">
-    <input
-      type="file"
-      id="fileInput"
-      name="file"
-      accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      hidden
-    >
-    <button type="button" id="uploadBtn">Select &amp; Upload Excel File</button>
-  </form>
+<body class="lookup-body">
+  <main class="lookup-shell">
+    <section class="lookup-card" aria-labelledby="lookupTitle">
+      <p class="micro-label foil-text">Wedding Celebration</p>
+      <h1 class="couple-script" id="lookupTitle">Fahmi & Anne</h1>
+      <p class="couple-full">Fahmi Kazi Md & Eashrat Jahan</p>
+      <p class="event-meta">Thursday, January 14, 2027 · 7:00 PM · Blue Sky Convention Hall, Dhaka</p>
 
-  <script>
-    const fileInput = document.getElementById("fileInput");
-    const uploadBtn = document.getElementById("uploadBtn");
-    const uploadForm = document.getElementById("uploadForm");
+      <div class="hairline-rule" aria-hidden="true"></div>
 
-    uploadBtn.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", () => {
-      if (fileInput.files.length > 0) {
-        uploadForm.submit();
-      }
-    });
-  </script>
+      <p class="lookup-intro">
+        This is the private invitation portal for the wedding of Fahmi and Anne. Enter your exact
+        full name, email address, or phone number below to check if your invitation is ready.
+      </p>
+
+      <form class="lookup-form" id="lookupForm" novalidate>
+        <label class="lookup-field" for="lookupQuery">
+          <span>Name, Email, or Phone</span>
+          <input
+            id="lookupQuery"
+            name="query"
+            type="text"
+            autocomplete="off"
+            placeholder="Exact name, email, or phone number"
+            required
+          >
+        </label>
+
+        <button type="submit" class="editorial-btn foil-btn" id="lookupSubmitBtn">
+          Check Invitation
+        </button>
+      </form>
+
+      <p class="lookup-status" id="lookupStatus" role="status" aria-live="polite" hidden></p>
+
+      <section class="lookup-result" id="lookupResult" aria-live="polite" hidden>
+        <p class="micro-label gold-text">Invitation Found</p>
+        <h2 class="result-heading" id="resultGuestName"></h2>
+        <p class="result-copy">You’re invited to celebrate with us.</p>
+
+        <div class="result-actions">
+          <a class="editorial-btn foil-btn" id="openInviteLink" href="#">
+            Open Invitation
+          </a>
+          <button type="button" class="hairline-btn" id="copyInviteBtn">
+            Copy Invitation URL
+          </button>
+        </div>
+        <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="lookup-not-found" id="lookupNotFound" aria-live="polite" hidden>
+        <p class="micro-label gold-text">No Exact Match</p>
+        <h2 class="result-heading">No matching invitation was found</h2>
+        <p class="result-copy">
+          We only show results for an exact match on name, email, or phone number so guest details
+          stay private. If you haven’t received an invitation yet, please reach out to Fahmi or
+          Anne directly.
+        </p>
+      </section>
+
+      <footer class="lookup-footer">
+        <a class="ghost-link" href="{{ url_for('admin') }}">
+          Admin Portal
+        </a>
+      </footer>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/index.js') }}"></script>
 </body>
 </html>

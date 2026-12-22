@@ -15,6 +15,144 @@
   openBtn?.addEventListener("click", () => setEnvelopeOpen(true));
   closeBtn?.addEventListener("click", () => setEnvelopeOpen(false));
 
+  // Private Wishes (PUT to current invitation route)
+  const wishesChapter = document.getElementById("wishesChapter");
+  const composeView = document.getElementById("wishComposeView");
+  const sentView = document.getElementById("wishSentView");
+  const wishForm = document.getElementById("wishForm");
+  const wishTextarea = document.getElementById("wishTextarea");
+  const wishSubmitBtn = document.getElementById("wishSubmitBtn");
+  const cancelEditBtn = document.getElementById("wishCancelEditBtn");
+  const changeWishBtn = document.getElementById("changeWishBtn");
+  const savedTextEl = document.getElementById("wishSavedText");
+  const composeFeedback = document.getElementById("wishFeedback");
+  const sentFeedback = document.getElementById("wishSentFeedback");
+
+  if (wishesChapter && wishForm && wishTextarea && composeView && sentView) {
+    const rawPid = wishesChapter.dataset.guestPid || "";
+    const parsedPid = /^\d+$/.test(rawPid) ? Number(rawPid) : rawPid;
+    let currentWish = (wishesChapter.dataset.guestWish || "").trim();
+    let isEditingExisting = false;
+
+    function setFeedback(el, message, isError = false) {
+      if (!el) return;
+      if (!message) {
+        el.textContent = "";
+        el.hidden = true;
+        el.dataset.state = "";
+        return;
+      }
+      el.textContent = message;
+      el.dataset.state = isError ? "error" : "ok";
+      el.hidden = false;
+    }
+
+    function showSentView(wishText, statusMessage = "") {
+      currentWish = wishText;
+      isEditingExisting = false;
+      if (savedTextEl) savedTextEl.textContent = wishText;
+      composeView.hidden = true;
+      sentView.hidden = false;
+      setFeedback(composeFeedback, "");
+      setFeedback(sentFeedback, statusMessage, false);
+    }
+
+    function showComposeView({ prefill = "", editingExisting = false, statusMessage = "" } = {}) {
+      isEditingExisting = editingExisting;
+      wishTextarea.value = prefill;
+      if (wishSubmitBtn) {
+        wishSubmitBtn.textContent = editingExisting ? "Update Your Wishes" : "Send Your Wishes";
+      }
+      if (cancelEditBtn) {
+        cancelEditBtn.hidden = !editingExisting;
+      }
+      sentView.hidden = true;
+      composeView.hidden = false;
+      setFeedback(sentFeedback, "");
+      setFeedback(composeFeedback, statusMessage, Boolean(statusMessage));
+    }
+
+    if (currentWish) {
+      showSentView(currentWish);
+    } else {
+      showComposeView({ prefill: "", editingExisting: false });
+    }
+
+    changeWishBtn?.addEventListener("click", () => {
+      showComposeView({ prefill: currentWish, editingExisting: true });
+      wishTextarea.focus();
+    });
+
+    cancelEditBtn?.addEventListener("click", () => {
+      if (currentWish) {
+        showSentView(currentWish);
+      } else {
+        showComposeView({ prefill: "", editingExisting: false });
+      }
+    });
+
+    wishForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = wishTextarea.value.trim();
+
+      if (!message) {
+        setFeedback(composeFeedback, "Please write a message before sending.", true);
+        wishTextarea.focus();
+        return;
+      }
+
+      if (wishSubmitBtn) wishSubmitBtn.disabled = true;
+      if (cancelEditBtn) cancelEditBtn.disabled = true;
+      setFeedback(
+        composeFeedback,
+        isEditingExisting ? "Updating your wish..." : "Sending your wish...",
+        false,
+      );
+
+      try {
+        const response = await fetch(window.location.pathname, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            pid: parsedPid,
+            wishes: message,
+          }),
+        });
+
+        let payload = {};
+        try {
+          payload = await response.json();
+        } catch {
+          payload = {};
+        }
+
+        if (!response.ok) {
+          const errMsg = payload.error || "Could not save your wishes. Please try again.";
+          setFeedback(composeFeedback, errMsg, true);
+          return;
+        }
+
+        const savedWish =
+          typeof payload.wishes === "string" && payload.wishes.trim()
+            ? payload.wishes.trim()
+            : typeof payload.guest?.wishes === "string" && payload.guest.wishes.trim()
+              ? payload.guest.wishes.trim()
+              : message;
+
+        showSentView(savedWish, isEditingExisting ? "Your wish was updated." : "Your wish was saved.");
+      } catch {
+        setFeedback(composeFeedback, "Network error while saving your wish. Please retry.", true);
+      } finally {
+        if (wishSubmitBtn) wishSubmitBtn.disabled = false;
+        if (cancelEditBtn) cancelEditBtn.disabled = false;
+      }
+    });
+  }
+
+  // Countdown
   const countdownPanel = document.querySelector(".countdown-panel");
   if (!countdownPanel) return;
 

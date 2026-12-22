@@ -1,0 +1,232 @@
+:root {
+  --cream: #f5ede0;
+  --linen: #ede2cf;
+  --espresso: #1a130e;
+  --espresso-elev: #261c15;
+  --ink: #221912;
+  --ink-soft: #665646;
+  --gold-dark: #8c6827;
+  --gold-mid: #c5a15a;
+  --gold-foil: linear-gradient(120deg, #9b7430 0%, #f0d89e 48%, #a67d35 100%);
+  --rule-light: rgba(140, 104, 39, 0.34);
+  --rule-dark: rgba(240, 216, 158, 0.28);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body.lookup-body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 32px);
+  background:
+    radial-gradient(circle at 50% 12%, rgba(213, 178, 106, 0.16), transparent 55%),
+    var(--espresso);
+  color: var(--cream);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lookup-shell {
+  width: 100%;
+  max-width: 620px;
+}
+
+.lookup-card {
+  padding: clamp(32px, 6vw, 56px) clamp(22px, 5vw, 48px);
+  border: 1px solid var(--rule-dark);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 248, 231, 0.05), transparent 65%),
+    var(--espresso-elev);
+  text-align: center;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+}
+
+.micro-label {
+  margin: 0 0 8px;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.gold-text {
+  color: #f0d89e;
+}
+
+.foil-text {
+  background: var(--gold-foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.couple-script {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(3rem, 9vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--cream);
+}
+
+.couple-full {
+  margin: 4px 0 6px;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+}
+
+.event-meta {
+  margin: 0;
+  font-style: italic;
+  font-size: 1.08rem;
+  color: rgba(245, 237, 224, 0.72);
+}
+
+.hairline-rule {
+  width: 108px;
+  height: 1px;
+  margin: 24px auto;
+  background: var(--rule-dark);
+}
+
+.lookup-intro,
+.result-copy {
+  margin: 0 auto 24px;
+  max-width: 48ch;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: rgba(245, 237, 224, 0.84);
+}
+
+.lookup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.lookup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lookup-field span {
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f0d89e;
+}
+
+.lookup-field input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--rule-dark);
+  background: rgba(255, 250, 238, 0.05);
+  color: var(--cream);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.2rem;
+}
+
+.lookup-field input:focus {
+  outline: none;
+  border-color: #f0d89e;
+}
+
+.editorial-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 28px;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.foil-btn {
+  background: var(--gold-foil);
+  color: #19120c;
+}
+
+.hairline-btn {
+  padding: 14px 22px;
+  border: 1px solid var(--gold-mid);
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hairline-btn:hover,
+.hairline-btn:focus-visible {
+  background: var(--cream);
+  color: var(--espresso);
+}
+
+.lookup-status,
+.copy-feedback {
+  margin: 16px 0 0;
+  font-size: 1.05rem;
+  color: rgba(245, 237, 224, 0.8);
+}
+
+.lookup-status[data-state="error"] {
+  color: #f3a69d;
+}
+
+.copy-feedback[data-state="ok"] {
+  color: #c8dfc2;
+}
+
+.lookup-result,
+.lookup-not-found {
+  margin-top: 28px;
+  padding: 24px 20px;
+  border: 1px solid var(--rule-dark);
+  background: rgba(26, 19, 14, 0.65);
+}
+
+.result-heading {
+  margin: 0 0 8px;
+  font-size: clamp(1.7rem, 4.5vw, 2.3rem);
+  font-weight: 500;
+  color: var(--cream);
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.lookup-footer {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.ghost-link {
+  color: rgba(245, 237, 224, 0.65);
+  text-decoration: underline;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}

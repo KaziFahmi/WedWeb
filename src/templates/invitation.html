@@ -231,28 +231,55 @@
       </section>
 
       <!-- 7. Private Wishes Form -->
-      <section class="chapter theme-espresso wishes-chapter" id="wishesChapter">
+      <section
+        class="chapter theme-espresso wishes-chapter"
+        id="wishesChapter"
+        data-guest-pid="{{ guest_pid }}"
+        data-guest-wish="{{ guest_wish or '' }}"
+      >
         <div class="chapter-inner">
-          <p class="micro-label foil-text">Leave A Private Note</p>
-          <h2 class="section-heading light-heading">Send Your Wishes</h2>
-          <p class="section-lead light-lead">
-            Sending as {{ guest_name }}. Your note stays private for Fahmi, Eashrat, and the admin dashboard.
-          </p>
+          <div id="wishComposeView">
+            <p class="micro-label foil-text">Leave A Private Note</p>
+            <h2 class="section-heading light-heading">Send Your Wishes</h2>
+            <p class="section-lead light-lead">
+              Sending as {{ guest_name }}. Your note stays private for Fahmi, Eashrat, and the admin dashboard.
+            </p>
 
-          {% if wish_saved %}
-            <div class="preview-notice" role="status">
-              Preview mode: your wish wasn’t saved to the database yet.
-            </div>
-          {% endif %}
+            <form class="editorial-form" id="wishForm" method="post" action="#" novalidate>
+              <label class="editorial-field">
+                <span>Your Blessing or Message</span>
+                <textarea
+                  id="wishTextarea"
+                  name="message"
+                  rows="4"
+                  maxlength="1000"
+                  placeholder="Write a prayer, memory, or note..."
+                  required
+                ></textarea>
+              </label>
 
-          <form class="editorial-form" method="post" action="#">
-            <label class="editorial-field">
-              <span>Your Blessing or Message</span>
-              <textarea name="message" rows="4" placeholder="Write a prayer, memory, or note..." required></textarea>
-            </label>
+              <p class="wish-feedback" id="wishFeedback" role="status" aria-live="polite" hidden></p>
 
-            <button type="submit" class="editorial-btn foil-btn full-width">Send Private Wish</button>
-          </form>
+              <div class="wish-actions">
+                <button type="submit" class="editorial-btn foil-btn full-width" id="wishSubmitBtn">
+                  Send Your Wishes
+                </button>
+                <button type="button" class="ghost-action" id="wishCancelEditBtn" hidden>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="wishSentView" hidden>
+            <p class="micro-label foil-text">Private Note Recorded</p>
+            <h2 class="section-heading light-heading">You've sent them your wishes</h2>
+            <blockquote class="wish-saved-quote" id="wishSavedText"></blockquote>
+            <p class="wish-feedback" id="wishSentFeedback" role="status" aria-live="polite" hidden></p>
+            <button type="button" class="editorial-btn foil-btn full-width" id="changeWishBtn">
+              Change your message
+            </button>
+          </div>
 
           <footer class="chapter-footer">
             <p>Fahmi Kazi Md & Eashrat Jahan · January 14, 2027</p>

@@ -11,7 +11,7 @@
 </head>
 <body class="admin-body" data-base-url="{{ public_base_url or '' }}">
   <header class="admin-topbar">
-    <span class="brand">Wedding Desk</span>
+    <a class="brand brand-link" href="{{ url_for('index') }}">Wedding Desk</a>
     <nav class="topbar-actions" aria-label="Admin Navigation">
       <a class="link-muted" href="{{ url_for('change_password') }}">Change Password</a>
       <form method="post" action="{{ url_for('logout') }}" class="inline-form">

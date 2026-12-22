@@ -8,91 +8,91 @@ from pathlib import Path
 def register_routes(app, db, bcrypt):
     @app.route("/", methods=['GET', 'POST'])
     def index():
-        if request.method == "POST":
-            EXPECTED_HEADERS = ["Name", "Email", "Phone"]
-            MAX_IMPORT_ROWS = 500  
-            
-            upload = request.files.get("file")
-            wb = get_workbook_from_file(upload)
-            if validate_header(wb, EXPECTED_HEADERS) == False:
-                return json_response(
-                    {
-                        "error": "Invalid columns. Row 1 must have exact headers: Name, Email, Phone (no missing or extra columns)."
-                    },
-                    400,
-                )
-            rows_to_import = get_rows_to_import(wb, MAX_IMPORT_ROWS)
-
-            # Validate & build Guest objects with server-side tokens
-            created_guests = []
-            skipped = 0
-    
-            for _row_idx, name, email, phone in rows_to_import:
-                if not name:
-                    skipped += 1
-                    continue
-    
-                guest = Guest(
-                    token=generate_guest_token(),
-                    name=name,
-                    email=email,
-                    phone=phone,
-                )
-                db.session.add(guest)
-                created_guests.append(guest)
-    
-            if not created_guests:
-                db.session.rollback()
-                return json_response(
-                    {"error": "All rows were missing a Name and were skipped."},
-                    400,
-                )
-    
-            try:
-                db.session.commit()
-            except IntegrityError:
-                db.session.rollback()
-                return json_response(
-                    {"error": "Token collision occurred during import. Please retry."},
-                    409,
-                )
-    
-            return json_response(
-                {
-                    "created": [
-                        {
-                            "pid": g.pid,
-                            "token": g.token,
-                            "name": g.name,
-                            "email": g.email or "",
-                            "phone": g.phone or "",
-                            "wishes": g.wishes or "",
-                        }
-                        for g in created_guests
-                    ],
-                    "skipped": skipped,
-                },
-                201,
-            )
+        if request.method == 'GET':
+            return render_template("index.html")
         
-        return render_template("index.html")
+        payload = request.get_json(silent=True) or {}
+        raw_query = payload.get("query")
+        if not isinstance(raw_query, str):
+            return json_response({"error": "Invalid lookup query."}, 400)
 
-    @app.route("/invitation/", defaults={"token":None}, methods=["GET", "POST"])
-    @app.route("/invitation/<token>", methods=["GET", "POST"])
-    def invitation_preview(token):
-        guest_name = get_username_from_token(token)
-        wish_saved = False
+        query = raw_query.strip()
+        if not query:
+            return json_response({"error": "Please enter a name, email, or phone number."}, 400)
 
-        if request.method == "POST":
-            submitted_name = (request.form.get("sender_name") or "").strip()
-            if submitted_name:
-                guest_name = submitted_name
-            wish_saved = True
-        return render_template(
-            "invitation.html",
-            guest_name=guest_name,
-            wish_saved=wish_saved
+        lowered = query.lower()
+        digits = "".join(ch for ch in query if ch.isdigit())
+
+        guest = Guest.query.filter(
+            db.or_(
+                db.func.lower(Guest.email) == lowered,
+                db.func.lower(Guest.name) == lowered,
+                Guest.phone == query,
+            )
+        ).first()
+
+        if guest is None and len(digits) >= 7:
+            for candidate in Guest.query.filter(Guest.phone.isnot(None)).all():
+                candidate_digits = "".join(ch for ch in candidate.phone if ch.isdigit())
+                if candidate_digits and candidate_digits == digits:
+                    guest = candidate
+                    break
+
+        if guest is None:
+            return json_response({"matched": False}, 200)
+
+        return json_response(
+            {
+                "matched": True,
+                "guest_name": guest.name,
+                "invitation_url": url_for("invitation_preview", token=guest.token),
+            },
+            200,
         )
+
+    @app.route("/invitation/", defaults={"token":None}, methods=["GET", "PUT"])
+    @app.route("/invitation/<token>", methods=["GET", "PUT"])
+    def invitation_preview(token):
+        guest = Guest.query.filter_by(token=token).first_or_404()
+
+        if request.method == "GET":
+            return render_template(
+                "invitation.html",
+                guest_name=guest.name,
+                guest_pid=guest.pid,
+                guest_wish=guest.wishes or "",
+            )
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return json_response({"error": "Invalid JSON payload."}, 400)
+
+        raw_wishes = payload.get("wishes")
+        if not isinstance(raw_wishes, str):
+            return json_response({"error": "Wishes must be text."}, 400)
+
+        wishes = raw_wishes.strip()
+        if not wishes:
+            return json_response({"error": "Please write a message before sending."}, 400)
+
+        if len(wishes) > 1000:
+            return json_response({"error": "Message must be 1000 characters or fewer."}, 400)
+
+        guest.wishes = wishes
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            return json_response({"error": "Could not save your wishes. Please try again."}, 500)
+
+        return json_response(
+            {
+                "pid": guest.pid,
+                "wishes": guest.wishes,
+            },
+            200,
+        )
+            
+        
 
     @app.route("/login", methods=['GET', 'POST'])
     def login():
