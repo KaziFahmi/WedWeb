@@ -55,11 +55,13 @@ def register_routes(app, db, bcrypt):
                 return redirect(url_for("login"))
 
     @app.route("/logout")
+    @login_required
     def logout():
         logout_user()
         return redirect(url_for('admin'))
 
     @app.route("/change_password", methods=['GET', 'POST'])
+    @login_required
     def change_password():
         if request.method == 'GET':
             return render_template("change_password.html")
@@ -75,18 +77,11 @@ def register_routes(app, db, bcrypt):
 
             user = Admin.query.filter(Admin.username == username).first()
             if bcrypt.check_password_hash(user.password_hash, current_password):
-                password_hash = bcrypt.generate_password_hash(new_password)
+                password_hash = bcrypt.generate_password_hash(new_password).decode("utf-8")
                 user.password_hash = password_hash
                 db.session.commit()
                 return redirect(url_for('admin'))
             else:
-                flash("Current Password is incorrect.", "Error")
+                flash("Current Password is incorrect.", "error")
                 return redirect(url_for("change_password"))
-
-            
-
-
-
-
-
 

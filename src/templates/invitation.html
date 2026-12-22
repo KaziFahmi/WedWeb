@@ -236,7 +236,7 @@
           <p class="micro-label foil-text">Leave A Private Note</p>
           <h2 class="section-heading light-heading">Send Your Wishes</h2>
           <p class="section-lead light-lead">
-            Your note stays private for Fahmi, Eashrat, and the admin dashboard.
+            Sending as {{ guest_name }}. Your note stays private for Fahmi, Eashrat, and the admin dashboard.
           </p>
 
           {% if wish_saved %}
@@ -245,20 +245,10 @@
             </div>
           {% endif %}
 
-          <form class="editorial-form" method="post" action="#" enctype="multipart/form-data">
-            <label class="editorial-field">
-              <span>Your Name</span>
-              <input type="text" name="sender_name" value="{{ guest_name }}" required>
-            </label>
-
+          <form class="editorial-form" method="post" action="#">
             <label class="editorial-field">
               <span>Your Blessing or Message</span>
               <textarea name="message" rows="4" placeholder="Write a prayer, memory, or note..." required></textarea>
-            </label>
-
-            <label class="editorial-field">
-              <span>Photo Attachment (Optional)</span>
-              <input type="file" name="wish_photo" accept="image/png,image/jpeg,image/webp">
             </label>
 
             <button type="submit" class="editorial-btn foil-btn full-width">Send Private Wish</button>
