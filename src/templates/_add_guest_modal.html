@@ -1,0 +1,58 @@
+<dialog class="admin-dialog" id="addGuestModal" aria-labelledby="addGuestModalTitle">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">New Invitation</p>
+        <h2 class="dialog-title" id="addGuestModalTitle">Add Guest</h2>
+      </div>
+      <button type="button" class="dialog-close" id="closeAddGuestModalBtn" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div class="dialog-alert" id="addGuestModalAlert" role="alert" hidden></div>
+
+    <form id="addGuestForm" class="admin-form" novalidate>
+      <div class="field-grid">
+        <label class="field">
+          <span>Name</span>
+          <input
+            type="text"
+            id="addGuestNameInput"
+            name="name"
+            required
+            maxlength="120"
+            placeholder="Guest full name"
+          >
+        </label>
+
+        <label class="field">
+          <span>Email (Optional)</span>
+          <input
+            type="email"
+            id="addGuestEmailInput"
+            name="email"
+            maxlength="160"
+            placeholder="name@example.com"
+          >
+        </label>
+
+        <label class="field field-span-2">
+          <span>Phone (Optional)</span>
+          <input
+            type="tel"
+            id="addGuestPhoneInput"
+            name="phone"
+            maxlength="40"
+            placeholder="+880 1XXX-XXXXXX"
+          >
+        </label>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn-outline-dark" id="cancelAddGuestBtn">Cancel</button>
+        <div class="dialog-footer-right">
+          <button type="submit" class="btn-gold" id="submitAddGuestBtn">Create Guest</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</dialog>

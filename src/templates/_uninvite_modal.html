@@ -1,0 +1,39 @@
+<dialog class="admin-dialog" id="uninviteModal" aria-labelledby="uninviteModalTitle">
+  <div class="dialog-card dialog-card-narrow">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow danger-eyebrow">Confirm Removal</p>
+        <h2 class="dialog-title" id="uninviteModalTitle">Uninvite Guest</h2>
+      </div>
+      <button type="button" class="dialog-close" id="closeUninviteModalBtn" aria-label="Close confirmation">&times;</button>
+    </div>
+
+    <p class="confirm-copy">
+      Are you sure you want to uninvite <strong id="uninviteTargetName">this guest</strong>?
+      This removes their invitation token and record permanently.
+    </p>
+
+    <div class="dialog-alert" id="uninviteModalAlert" role="alert" hidden></div>
+
+    <form id="uninviteConfirmForm" class="admin-form" novalidate>
+      <input type="hidden" id="uninvitePidInput" name="pid">
+
+      <label class="field">
+        <span>Type the guest's exact name to confirm</span>
+        <input
+          type="text"
+          id="uninviteConfirmInput"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Enter exact guest name"
+          required
+        >
+      </label>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn-outline-dark" id="cancelUninviteBtn">Keep Guest</button>
+        <button type="submit" class="btn-danger" id="confirmUninviteBtn" disabled>Confirm Uninvite</button>
+      </div>
+    </form>
+  </div>
+</dialog>
