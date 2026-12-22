@@ -5,5 +5,5 @@ def get_username_from_token(token):
     if not token:
         return fallback
     guest = Guest.query.filter_by(token=token).first()
-    return guest.username if guest is not None else fallback
+    return guest.name if guest is not None else fallback
 
