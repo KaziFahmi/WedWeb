@@ -1,14 +1,94 @@
 (() => {
   const shell = document.getElementById("inviteShell");
   const openBtn = document.getElementById("openEnvelopeBtn");
-  const closeButtons = document.querySelectorAll("#closeEnvelopeBtn");
+  const closeButtons = document.querySelectorAll(".close-envelope-btn");
+
+  let curtainTimerId = null;
+  let swapTimerId = null;
+  let finishTimerId = null;
+  let isTransitioning = false;
+
+  function clearEnvelopeTimers() {
+    window.clearTimeout(curtainTimerId);
+    window.clearTimeout(swapTimerId);
+    window.clearTimeout(finishTimerId);
+  }
 
   function setEnvelopeOpen(open) {
     if (!shell || !openBtn) return;
-    shell.classList.toggle("is-open", open);
-    openBtn.setAttribute("aria-expanded", String(open));
+    clearEnvelopeTimers();
+
+    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
     if (open) {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      if (isTransitioning || shell.classList.contains("is-open")) return;
+      openBtn.setAttribute("aria-expanded", "true");
+      openBtn.disabled = true;
+
+      if (prefersReducedMotion) {
+        shell.classList.remove("is-opening", "is-closing", "is-folding", "is-curtain-visible");
+        shell.classList.add("is-open");
+        openBtn.disabled = false;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+
+      isTransitioning = true;
+      shell.classList.remove("is-closing", "is-folding", "is-open");
+      shell.classList.add("is-opening");
+
+      // 1. Flap opens + card rises, then quick curtain crossfade
+      curtainTimerId = window.setTimeout(() => {
+        shell.classList.add("is-curtain-visible");
+      }, 760);
+
+      // 2. Swap right as the curtain reaches full opacity
+      swapTimerId = window.setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        shell.classList.remove("is-opening");
+        shell.classList.add("is-open");
+        shell.classList.remove("is-curtain-visible");
+      }, 1040);
+
+      // 3. Release lock after curtain fades away
+      finishTimerId = window.setTimeout(() => {
+        openBtn.disabled = false;
+        isTransitioning = false;
+      }, 1380);
+    } else {
+      if (isTransitioning && shell.classList.contains("is-closing")) return;
+      openBtn.setAttribute("aria-expanded", "false");
+      openBtn.disabled = true;
+
+      if (prefersReducedMotion) {
+        shell.classList.remove("is-open", "is-opening", "is-closing", "is-folding", "is-curtain-visible");
+        openBtn.disabled = false;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+
+      isTransitioning = true;
+
+      // Fade chapters out in place, snap behind quick curtain, then fold envelope
+      shell.classList.remove("is-open", "is-opening", "is-curtain-visible");
+      shell.classList.add("is-closing");
+
+      curtainTimerId = window.setTimeout(() => {
+        shell.classList.add("is-curtain-visible");
+      }, 80);
+
+      swapTimerId = window.setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        shell.classList.remove("is-curtain-visible");
+        shell.classList.add("is-folding");
+      }, 340);
+
+      finishTimerId = window.setTimeout(() => {
+        shell.classList.remove("is-closing", "is-folding");
+        openBtn.disabled = false;
+        isTransitioning = false;
+        openBtn.focus({ preventScroll: true });
+      }, 1380);
     }
   }
 

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wedding Invitation — Fahmi Kazi Md &amp; Eashrat Jahan</title>
+  <title>Wedding Invitation — Fahmi Kazi Md & Eashrat Jahan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/invitation.css') }}">
 </head>
 <body class="invite-body">
@@ -16,16 +16,14 @@
   {% set safe_wish = (guest_wish or "") if guest_wish is defined else "" %}
 
   <main class="invite-experience" id="inviteShell">
+    <div class="envelope-reveal-curtain" id="envelopeCurtain" aria-hidden="true"></div>
+
     <!-- 1. Full-bleed Envelope Entry -->
     <section class="chapter envelope-chapter" id="envelopeStage" aria-label="Invitation Envelope">
       <div class="envelope-stage-inner">
         <div class="envelope-frame">
           <svg class="envelope-flaps" viewBox="0 0 800 540" preserveAspectRatio="none" aria-hidden="true">
             <defs>
-              <linearGradient id="paperFlapTop" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ede1c9"/>
-                <stop offset="100%" stop-color="#d7c298"/>
-              </linearGradient>
               <linearGradient id="paperFlapSide" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#f7f0e2"/>
                 <stop offset="100%" stop-color="#e3d2b0"/>
@@ -41,13 +39,32 @@
             <polygon points="0,0 400,295 0,540" fill="url(#paperFlapSide)" opacity="0.72"/>
             <polygon points="800,0 400,295 800,540" fill="url(#paperFlapSide)" opacity="0.72"/>
             <polygon points="0,540 400,255 800,540" fill="#efe4ce"/>
-            <polygon points="0,0 800,0 400,305" fill="url(#paperFlapTop)"/>
-
-            <polyline points="0,0 400,305 800,0" fill="none" stroke="url(#goldHairline)" stroke-width="2"/>
             <line x1="0" y1="540" x2="400" y2="255" stroke="url(#goldHairline)" stroke-width="1.25" opacity="0.75"/>
             <line x1="800" y1="540" x2="400" y2="255" stroke="url(#goldHairline)" stroke-width="1.25" opacity="0.75"/>
             <rect x="14" y="14" width="772" height="512" fill="none" stroke="url(#goldHairline)" stroke-width="1" opacity="0.55"/>
           </svg>
+
+          <!-- Animated top flap (swings open on seal click) -->
+          <svg class="envelope-top-flap" viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="paperFlapTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ede1c9"/>
+                <stop offset="100%" stop-color="#d5be92"/>
+              </linearGradient>
+              <linearGradient id="goldHairlineTop" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8c6827"/>
+                <stop offset="50%" stop-color="#ebd399"/>
+                <stop offset="100%" stop-color="#8c6827"/>
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 800,0 400,305" fill="url(#paperFlapTop)"/>
+            <polyline points="0,0 400,305 800,0" fill="none" stroke="url(#goldHairlineTop)" stroke-width="2"/>
+          </svg>
+
+          <!-- Card rising slightly from the envelope as it opens -->
+          <div class="envelope-card-peek" aria-hidden="true">
+            <span class="peek-monogram">F & <span class="script-initial-cap">A</span></span>
+          </div>
 
           <div class="envelope-address">
             <h1 class="guest-name">
@@ -69,24 +86,102 @@
             aria-controls="invitationChapters"
             aria-label="{% if personalized and safe_name %}Open wedding invitation for {{ safe_name }}{% else %}Open wedding invitation{% endif %}"
           >
-            <svg class="seal-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <svg class="seal-svg" viewBox="0 0 160 160" aria-hidden="true">
               <defs>
-                <radialGradient id="waxGrad" cx="32%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#f2dcab"/>
-                  <stop offset="48%" stop-color="#b89246"/>
-                  <stop offset="100%" stop-color="#694c19"/>
+                <radialGradient id="waxBody" cx="34%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#9e1b22"/>
+                  <stop offset="45%" stop-color="#760c13"/>
+                  <stop offset="85%" stop-color="#4b0509"/>
+                  <stop offset="100%" stop-color="#2c0205"/>
                 </radialGradient>
+                <radialGradient id="waxPool" cx="45%" cy="38%" r="65%">
+                  <stop offset="0%" stop-color="#3e0408"/>
+                  <stop offset="68%" stop-color="#690b11"/>
+                  <stop offset="100%" stop-color="#87131a"/>
+                </radialGradient>
+                <linearGradient id="waxRimHighlight" x1="15%" y1="10%" x2="85%" y2="85%">
+                  <stop offset="0%" stop-color="#d6686d" stop-opacity="0.65"/>
+                  <stop offset="55%" stop-color="#8f1820" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="#240103" stop-opacity="0.5"/>
+                </linearGradient>
+                <linearGradient id="sealGoldText" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f7e3ad"/>
+                  <stop offset="52%" stop-color="#d7b368"/>
+                  <stop offset="100%" stop-color="#f0d89e"/>
+                </linearGradient>
               </defs>
-              <circle cx="60" cy="60" r="54" fill="url(#waxGrad)" stroke="#f6e7c4" stroke-width="1.5" stroke-opacity="0.65"/>
-              <circle cx="60" cy="60" r="43" fill="none" stroke="#3c290c" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.45"/>
-              <path d="M60 22 C55 32, 57 38, 60 44 C63 38, 65 32, 60 22 Z" fill="#fff7e2" opacity="0.75"/>
-              <text x="60" y="72" text-anchor="middle" class="seal-svg-text">F &amp; E</text>
+
+              <ellipse cx="81" cy="87" rx="58" ry="54" fill="#2a0a06" opacity="0.28"/>
+
+              <path
+                d="M80 18
+                   C95 16, 105 25, 117 28
+                   C129 32, 136 43, 136 55
+                   C144 65, 145 81, 138 92
+                   C141 106, 133 120, 121 126
+                   C114 139, 99 144, 85 141
+                   C72 146, 56 143, 45 134
+                   C32 132, 23 120, 22 106
+                   C15 95, 16 79, 24 68
+                   C22 54, 30 41, 43 36
+                   C51 25, 65 20, 80 18 Z"
+                fill="url(#waxBody)"
+              />
+
+              <path
+                d="M80 18
+                   C95 16, 105 25, 117 28
+                   C129 32, 136 43, 136 55
+                   C144 65, 145 81, 138 92
+                   C141 106, 133 120, 121 126
+                   C114 139, 99 144, 85 141
+                   C72 146, 56 143, 45 134
+                   C32 132, 23 120, 22 106
+                   C15 95, 16 79, 24 68
+                   C22 54, 30 41, 43 36
+                   C51 25, 65 20, 80 18 Z"
+                fill="none"
+                stroke="url(#waxRimHighlight)"
+                stroke-width="2.2"
+              />
+
+              <path
+                d="M80 41
+                   C103 40, 119 56, 119 80
+                   C119 104, 103 120, 80 120
+                   C57 120, 41 104, 41 80
+                   C41 56, 57 42, 80 41 Z"
+                fill="url(#waxPool)"
+                stroke="#330206"
+                stroke-width="2.4"
+              />
+
+              <path
+                d="M42 54 C50 37, 68 27, 89 27"
+                fill="none"
+                stroke="#e88a8e"
+                stroke-width="3"
+                stroke-linecap="round"
+                opacity="0.52"
+              />
+              <path
+                d="M119 114 C109 127, 94 133, 77 132"
+                fill="none"
+                stroke="#3a0206"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                opacity="0.5"
+              />
+
+              <text x="80" y="92" text-anchor="middle" class="seal-svg-text">
+                F & <tspan class="seal-cap-a">A</tspan>
+              </text>
             </svg>
           </button>
 
           <div class="envelope-footer-copy">
             <p class="tap-hint">Tap the wax seal to open</p>
-            <p class="couple-caption">Fahmi Kazi Md &amp; Eashrat Jahan</p>
+            <p class="couple-caption">Fahmi Kazi Md & Eashrat Jahan</p>
           </div>
         </div>
       </div>
@@ -96,27 +191,61 @@
     <div class="invitation-chapters" id="invitationChapters">
       <!-- 2. Invocation & Blessing -->
       <section class="chapter theme-cream invocation-chapter">
-        <div class="chapter-inner">
-          <svg class="lantern-svg" viewBox="0 0 360 120" aria-hidden="true">
-            <line x1="72" y1="0" x2="72" y2="34" stroke="#b38d42" stroke-width="1.2"/>
-            <path d="M60 34 Q72 26 84 34 L88 74 Q72 88 56 74 Z" fill="none" stroke="#b38d42" stroke-width="1.4"/>
-            <line x1="180" y1="0" x2="180" y2="20" stroke="#b38d42" stroke-width="1.2"/>
-            <path d="M164 20 Q180 10 196 20 L202 82 Q180 102 158 82 Z" fill="none" stroke="#b38d42" stroke-width="1.6"/>
-            <line x1="288" y1="0" x2="288" y2="34" stroke="#b38d42" stroke-width="1.2"/>
-            <path d="M276 34 Q288 26 300 34 L304 74 Q288 88 272 74 Z" fill="none" stroke="#b38d42" stroke-width="1.4"/>
+        <div class="chapter-inner invocation-stage">
+          <svg class="rosette-svg" viewBox="0 0 140 156" aria-hidden="true">
+            <defs>
+              <linearGradient id="rosetteGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8c6827"/>
+                <stop offset="50%" stop-color="#c9a55b"/>
+                <stop offset="100%" stop-color="#8c6827"/>
+              </linearGradient>
+            </defs>
+
+            <g transform="translate(70, 78)" fill="none" stroke="url(#rosetteGold)" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Outer diamond finials -->
+              <path d="M0 -68 L7 -54 L0 -46 L-7 -54 Z" stroke-width="1.15"/>
+              <path d="M0 68 L7 54 L0 46 L-7 54 Z" stroke-width="1.15"/>
+              <path d="M-54 0 L-42 -6 L-35 0 L-42 6 Z" stroke-width="1.15"/>
+              <path d="M54 0 L42 -6 L35 0 L42 6 Z" stroke-width="1.15"/>
+
+              <!-- Primary 8-point star (two overlapping squares) -->
+              <rect x="-27" y="-27" width="54" height="54" rx="2" stroke-width="1.25"/>
+              <rect x="-27" y="-27" width="54" height="54" rx="2" transform="rotate(45)" stroke-width="1.25"/>
+
+              <!-- Secondary rotated lattice -->
+              <rect x="-19" y="-19" width="38" height="38" transform="rotate(22.5)" stroke-width="0.95" opacity="0.85"/>
+              <rect x="-19" y="-19" width="38" height="38" transform="rotate(67.5)" stroke-width="0.95" opacity="0.85"/>
+
+              <!-- Petal spurs reaching toward outer points -->
+              <path d="M0 -27 L8 -44 L0 -54 L-8 -44 Z" stroke-width="0.95"/>
+              <path d="M0 27 L8 44 L0 54 L-8 44 Z" stroke-width="0.95"/>
+              <path d="M-27 0 L-38 -7 L-46 0 L-38 7 Z" stroke-width="0.95"/>
+              <path d="M27 0 L38 -7 L46 0 L38 7 Z" stroke-width="0.95"/>
+
+              <!-- Inner medallion & center dot -->
+              <circle r="13" stroke-width="1.1"/>
+              <polygon points="0,-13 9.2,-9.2 13,0 9.2,9.2 0,13 -9.2,9.2 -13,0 -9.2,-9.2" stroke-width="0.85" opacity="0.8"/>
+              <circle r="5" fill="#f5ede0" stroke-width="1"/>
+              <circle r="2" fill="#8c6827" stroke-none"/>
+            </g>
           </svg>
 
           <div class="arch-frame">
+            <span class="arch-corner arch-corner-tl" aria-hidden="true">✦</span>
+            <span class="arch-corner arch-corner-tr" aria-hidden="true">✦</span>
             <p class="arabic-bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
             <p class="bismillah-sub">In the name of Allah, the Most Gracious, the Most Merciful</p>
+            <div class="hairline-rule" aria-hidden="true"></div>
+            <p class="invocation-blessing">
+              May your home be filled with tranquility, affection, and enduring barakah.
+            </p>
             {% if personalized and safe_name %}
-              <div class="hairline-rule" aria-hidden="true"></div>
-              <p class="guest-greeting">For {{ safe_name }}</p>
+              <p class="guest-greeting">Prepared with warmth for {{ safe_name }}</p>
             {% endif %}
           </div>
 
           <a class="scroll-cue" href="#coupleChapter">
-            <span>Scroll to Continue</span>
+            <span>Begin The Story</span>
             <span class="cue-arrow" aria-hidden="true">↓</span>
           </a>
         </div>
@@ -134,14 +263,14 @@
           <p class="micro-label gold-text">Together With Their Families</p>
 
           <div class="couple-block">
-            <div class="partner-row">
+            <div class="partner-row partner-row--groom">
               <span class="script-name">Fahmi Kazi Md</span>
-              <span class="parentage">Son of Kazi Faizul Kabir &amp; Faizun Nessa</span>
+              <span class="parentage">Son of Kazi Faizul Kabir & Faizun Nessa</span>
             </div>
-            <div class="ornament-divider" aria-hidden="true"><span>&amp;</span></div>
-            <div class="partner-row">
-              <span class="script-name">Eashrat Jahan Anne</span>
-              <span class="parentage">Daughter of Mohammad Amadul Haque &amp; Marufa Khatun</span>
+            <div class="ornament-divider" aria-hidden="true"><span>&</span></div>
+            <div class="partner-row partner-row--bride">
+              <span class="script-name">Eashrat Jahan <span class="script-initial-cap">A</span>nne</span>
+              <span class="parentage">Daughter of Mohammad Amadul Haque & Marufa Khatun</span>
             </div>
           </div>
 
@@ -295,8 +424,8 @@
             </div>
 
             <footer class="chapter-footer">
-              <p>Fahmi Kazi Md &amp; Eashrat Jahan · January 14, 2027</p>
-              <button type="button" class="ghost-action" id="closeEnvelopeBtn">Fold Envelope Again</button>
+              <p>Fahmi Kazi Md & Eashrat Jahan · January 14, 2027</p>
+              <button type="button" class="ghost-action close-envelope-btn">Fold Envelope Again</button>
             </footer>
           </div>
         </section>
@@ -310,8 +439,8 @@
             </p>
 
             <footer class="chapter-footer">
-              <p>Fahmi Kazi Md &amp; Eashrat Jahan · January 14, 2027</p>
-              <button type="button" class="ghost-action" id="closeEnvelopeBtn">Fold Envelope Again</button>
+              <p>Fahmi Kazi Md & Eashrat Jahan · January 14, 2027</p>
+              <button type="button" class="ghost-action close-envelope-btn">Fold Envelope Again</button>
             </footer>
           </div>
         </section>
