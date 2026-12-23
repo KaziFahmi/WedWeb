@@ -53,11 +53,21 @@ def register_routes(app, db, bcrypt):
     @app.route("/invitation/", defaults={"token":None}, methods=["GET", "PUT"])
     @app.route("/invitation/<token>", methods=["GET", "PUT"])
     def invitation_preview(token):
+        if token is None:
+            return render_template(
+                "invitation.html",
+                is_personalized=False,
+                guest_name="",
+                guest_pid="",
+                guest_wish="",
+            )
+
         guest = Guest.query.filter_by(token=token).first_or_404()
 
         if request.method == "GET":
             return render_template(
                 "invitation.html",
+                is_personalized=True,
                 guest_name=guest.name,
                 guest_pid=guest.pid,
                 guest_wish=guest.wishes or "",

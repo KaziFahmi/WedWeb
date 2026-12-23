@@ -1,7 +1,7 @@
 (() => {
   const shell = document.getElementById("inviteShell");
   const openBtn = document.getElementById("openEnvelopeBtn");
-  const closeBtn = document.getElementById("closeEnvelopeBtn");
+  const closeButtons = document.querySelectorAll("#closeEnvelopeBtn");
 
   function setEnvelopeOpen(open) {
     if (!shell || !openBtn) return;
@@ -13,9 +13,11 @@
   }
 
   openBtn?.addEventListener("click", () => setEnvelopeOpen(true));
-  closeBtn?.addEventListener("click", () => setEnvelopeOpen(false));
+  closeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => setEnvelopeOpen(false));
+  });
 
-  // Private Wishes (PUT to current invitation route)
+  // Private Wishes (PUT to current invitation route when guest_pid is present)
   const wishesChapter = document.getElementById("wishesChapter");
   const composeView = document.getElementById("wishComposeView");
   const sentView = document.getElementById("wishSentView");
@@ -28,8 +30,10 @@
   const composeFeedback = document.getElementById("wishFeedback");
   const sentFeedback = document.getElementById("wishSentFeedback");
 
-  if (wishesChapter && wishForm && wishTextarea && composeView && sentView) {
-    const rawPid = wishesChapter.dataset.guestPid || "";
+  const rawPid = (wishesChapter?.dataset.guestPid || "").trim();
+  const hasValidPid = rawPid !== "" && rawPid !== "None" && rawPid !== "null";
+
+  if (wishesChapter && hasValidPid && wishForm && wishTextarea && composeView && sentView) {
     const parsedPid = /^\d+$/.test(rawPid) ? Number(rawPid) : rawPid;
     let currentWish = (wishesChapter.dataset.guestWish || "").trim();
     let isEditingExisting = false;
