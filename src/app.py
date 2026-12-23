@@ -33,6 +33,9 @@ def create_app():
 
     bcrypt = Bcrypt(app)
 
+    from commands import register_commands
+    register_commands(app, db, bcrypt)
+
     from routes import register_routes
     register_routes(app, db, bcrypt)
     

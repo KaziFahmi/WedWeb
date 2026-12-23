@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for, flash, send_file
 from models import Admin, Guest
-from services import get_username_from_token, generate_guest_token, json_response, get_workbook_from_file, validate_header, get_rows_to_import
+from services import generate_guest_token, json_response, get_workbook_from_file, validate_header, get_rows_to_import
 from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy.exc import IntegrityError
 from pathlib import Path
