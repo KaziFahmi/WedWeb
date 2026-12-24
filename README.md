@@ -1,3 +1,4 @@
+This is a wedding invitation website that I built for personal use
 
 ## Installation
 
