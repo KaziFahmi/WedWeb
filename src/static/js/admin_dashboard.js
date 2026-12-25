@@ -23,6 +23,7 @@
   const addNameInput = document.getElementById("addGuestNameInput");
   const addEmailInput = document.getElementById("addGuestEmailInput");
   const addPhoneInput = document.getElementById("addGuestPhoneInput");
+  const addFamilyInvitedInput = document.getElementById("addGuestFamilyInvitedInput");
 
   // View / Edit modal
   const guestModal = document.getElementById("guestModal");
@@ -34,6 +35,7 @@
   const guestTokenInput = document.getElementById("guestTokenInput");
   const guestEmailInput = document.getElementById("guestEmailInput");
   const guestPhoneInput = document.getElementById("guestPhoneInput");
+  const guestFamilyInvitedInput = document.getElementById("guestFamilyInvitedInput");
   const guestWishText = document.getElementById("guestWishText");
   const toggleEditBtn = document.getElementById("toggleEditBtn");
   const cancelEditBtn = document.getElementById("cancelEditBtn");
@@ -60,6 +62,13 @@
   const parseNonNegInt = (val, fallback = 0) => {
     const parsed = Number.parseInt(val || "", 10);
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+  };
+
+  const normalizeFamilyInvited = (value) => {
+    if (value === true || value === 1) return true;
+    if (value === false || value === 0 || value === null || value === undefined) return false;
+    const normalized = String(value).trim().toLowerCase();
+    return normalized === "true" || normalized === "1" || normalized === "yes" || normalized === "on";
   };
 
   let totalGuests = parseNonNegInt(
@@ -188,6 +197,7 @@
     guestNameInput.readOnly = !editing;
     guestEmailInput.readOnly = !editing;
     guestPhoneInput.readOnly = !editing;
+    if (guestFamilyInvitedInput) guestFamilyInvitedInput.disabled = !editing;
 
     if (openUninviteBtn) openUninviteBtn.disabled = editing;
     if (cancelEditBtn) cancelEditBtn.hidden = !editing;
@@ -215,6 +225,7 @@
       email: row.dataset.email || "",
       phone: row.dataset.phone || "",
       wish: row.dataset.wish || "",
+      isFamilyInvited: normalizeFamilyInvited(row.dataset.familyInvited),
     };
 
     guestPidInput.value = snapshot.pid;
@@ -222,6 +233,7 @@
     guestTokenInput.value = snapshot.token;
     guestEmailInput.value = snapshot.email;
     guestPhoneInput.value = snapshot.phone;
+    if (guestFamilyInvitedInput) guestFamilyInvitedInput.checked = snapshot.isFamilyInvited;
     guestWishText.textContent = snapshot.wish.trim()
       ? snapshot.wish
       : "This person hasn't left you any message yet.";
@@ -230,6 +242,10 @@
   };
 
   const createGuestRow = (guest, baseSl) => {
+    const familyInvited = normalizeFamilyInvited(
+      guest.is_family_invited ?? guest.isFamilyInvited ?? guest.family_invited
+    );
+
     const tr = document.createElement("tr");
     tr.className = "guest-row";
     tr.dataset.pid = String(guest.pid);
@@ -239,6 +255,7 @@
     tr.dataset.email = guest.email || "";
     tr.dataset.phone = guest.phone || "";
     tr.dataset.wish = guest.wishes || guest.wish || "";
+    tr.dataset.familyInvited = familyInvited ? "true" : "false";
 
     const slTd = document.createElement("td");
     slTd.className = "col-sl";
@@ -281,6 +298,7 @@
     const name = guestNameInput.value.trim();
     const email = guestEmailInput.value.trim();
     const phone = guestPhoneInput.value.trim();
+    const isFamilyInvited = Boolean(guestFamilyInvitedInput?.checked);
 
     if (!name) {
       showAlert(guestAlert, "Guest name is required.");
@@ -292,6 +310,7 @@
     isSavingGuest = true;
     if (toggleEditBtn) toggleEditBtn.disabled = true;
     if (cancelEditBtn) cancelEditBtn.disabled = true;
+    if (guestFamilyInvitedInput) guestFamilyInvitedInput.disabled = true;
 
     try {
       const res = await fetch(`/admin/guests/${encodeURIComponent(pid)}`, {
@@ -301,6 +320,7 @@
           name,
           email: email || null,
           phone: phone || null,
+          is_family_invited: isFamilyInvited,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -309,10 +329,21 @@
         return;
       }
 
-      const updated = data.guest || { pid, name, email, phone };
+      const updated = data.guest || {
+        pid,
+        name,
+        email,
+        phone,
+        is_family_invited: isFamilyInvited,
+      };
+      const updatedFamilyInvited = normalizeFamilyInvited(
+        updated.is_family_invited ?? updated.isFamilyInvited ?? isFamilyInvited
+      );
+
       activeRow.dataset.name = updated.name || name;
       activeRow.dataset.email = updated.email || "";
       activeRow.dataset.phone = updated.phone || "";
+      activeRow.dataset.familyInvited = updatedFamilyInvited ? "true" : "false";
       const nameCell = activeRow.querySelector(".col-name");
       if (nameCell) nameCell.textContent = activeRow.dataset.name;
 
@@ -324,6 +355,7 @@
       isSavingGuest = false;
       if (toggleEditBtn) toggleEditBtn.disabled = false;
       if (cancelEditBtn) cancelEditBtn.disabled = false;
+      if (guestFamilyInvitedInput) guestFamilyInvitedInput.disabled = guestNameInput.readOnly;
     }
   };
 
@@ -406,6 +438,7 @@
   if (openAddBtn && addModal) {
     openAddBtn.addEventListener("click", () => {
       addForm?.reset();
+      if (addFamilyInvitedInput) addFamilyInvitedInput.checked = false;
       hideAlert(addAlert);
       addModal.showModal();
       addNameInput?.focus();
@@ -494,6 +527,7 @@
     const name = (addNameInput?.value || "").trim();
     const email = (addEmailInput?.value || "").trim();
     const phone = (addPhoneInput?.value || "").trim();
+    const isFamilyInvited = Boolean(addFamilyInvitedInput?.checked);
 
     if (!name) {
       showAlert(addAlert, "Guest name is required.");
@@ -511,6 +545,7 @@
           name,
           email: email || null,
           phone: phone || null,
+          is_family_invited: isFamilyInvited,
         }),
       });
       const data = await res.json().catch(() => ({}));

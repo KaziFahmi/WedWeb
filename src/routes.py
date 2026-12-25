@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for, flash, send_file
 from models import Admin, Guest
-from services import generate_guest_token, json_response, get_workbook_from_file, validate_header, get_rows_to_import
+from services import generate_guest_token, json_response, get_workbook_from_file, validate_header, get_rows_to_import, _parse_bool_param, _invitation_context
 from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy.exc import IntegrityError
 from pathlib import Path
@@ -54,12 +54,16 @@ def register_routes(app, db, bcrypt):
     @app.route("/invitation/<token>", methods=["GET", "PUT"])
     def invitation_preview(token):
         if token is None:
+            family_invited = _parse_bool_param(request.args.get("family"))
             return render_template(
                 "invitation.html",
-                is_personalized=False,
-                guest_name="",
-                guest_pid="",
-                guest_wish="",
+                **_invitation_context(
+                    is_personalized=False,
+                    guest_name="",
+                    guest_pid="",
+                    guest_wish="",
+                    family_invited=family_invited
+                )
             )
 
         guest = Guest.query.filter_by(token=token).first_or_404()
@@ -67,10 +71,13 @@ def register_routes(app, db, bcrypt):
         if request.method == "GET":
             return render_template(
                 "invitation.html",
-                is_personalized=True,
-                guest_name=guest.name,
-                guest_pid=guest.pid,
-                guest_wish=guest.wishes or "",
+                **_invitation_context(
+                    is_personalized=True,
+                    guest_name=guest.name,
+                    guest_pid=guest.pid,
+                    guest_wish=guest.wishes or "",
+                    family_invited=guest.is_family_invited or False
+                )
             )
         payload = request.get_json(silent=True)
         if not isinstance(payload, dict):
@@ -179,6 +186,7 @@ def register_routes(app, db, bcrypt):
         name = (payload.get("name") or "").strip()
         phone = (payload.get("phone") or "").strip() or None
         email = (payload.get("email") or "").strip() or None
+        is_family_invited = _parse_bool_param(payload.get("is_family_invited"))
 
         if not name:
             return json_response({"error": "Guest name is required."}, 400)
@@ -189,7 +197,8 @@ def register_routes(app, db, bcrypt):
             token=token,
             name=name,
             email=email,
-            phone=phone
+            phone=phone,
+            is_family_invited=is_family_invited
         )
 
         db.session.add(guest)
@@ -206,6 +215,7 @@ def register_routes(app, db, bcrypt):
                     "name": guest.name,
                     "email": guest.email or "",
                     "phone": guest.phone or "",
+                    "is_family_invited": guest.is_family_invited or False,
                     "wish": guest.wishes or ""
                 }
             },
@@ -219,6 +229,7 @@ def register_routes(app, db, bcrypt):
         name = (payload.get("name") or "").strip()
         phone = (payload.get("phone") or "").strip() or None
         email = (payload.get("email") or "").strip() or None
+        is_family_invited = _parse_bool_param(payload.get("is_family_invited"))
 
         if not name:
             return json_response({"error": "Guest name is required."}, 400)
@@ -230,6 +241,7 @@ def register_routes(app, db, bcrypt):
         guest.name = name
         guest.phone = phone
         guest.email = email
+        guest.is_family_invited = is_family_invited
         
         try:
             db.session.commit()
@@ -244,6 +256,7 @@ def register_routes(app, db, bcrypt):
                     "name": guest.name,
                     "email": guest.email or "",
                     "phone": guest.phone or "",
+                    "is_family_invited": guest.is_family_invited or False,
                     "wish": guest.wishes or ""
                 }
             },
@@ -299,7 +312,12 @@ def register_routes(app, db, bcrypt):
     @app.route("/admin/guests/import", methods=["POST"])
     @login_required
     def import_guests_excel():
-        EXPECTED_HEADERS = ["Name", "Email", "Phone"]
+        EXPECTED_HEADERS = [
+            "Name (String | Required)", 
+            "Email (String | Optional)", 
+            "Phone (String | Optional)", 
+            "Is Family Invited? (Boolean | Optional | Default = FALSE)"
+        ]
         MAX_IMPORT_ROWS = 500  
         
         upload = request.files.get("file")
@@ -312,7 +330,7 @@ def register_routes(app, db, bcrypt):
         if not validate_header(ws, EXPECTED_HEADERS):
             return json_response(
                 {
-                    "error": "Invalid columns. Row 1 must have exact headers: Name, Email, Phone (no missing or extra columns)."
+                    "error": "Invalid columns. Row 1 must have exact headers: 'Name (String | Required)', 'Email (String | Optional)', 'Phone (String | Optional)' and 'Is Family Invited? (Boolean | Optional | Default = FALSE)' (no missing or extra columns)."
                 },
                 400,
             )
@@ -325,12 +343,13 @@ def register_routes(app, db, bcrypt):
         # Validate & build Guest objects with server-side tokens
         created_guests = []
 
-        for _row_idx, name, email, phone in rows_to_import:
+        for _row_idx, name, email, phone, is_family_invited in rows_to_import:
             guest = Guest(
                 token=generate_guest_token(),
                 name=name,
                 email=email,
                 phone=phone,
+                is_family_invited=is_family_invited
             )
             db.session.add(guest)
             created_guests.append(guest)
@@ -353,6 +372,7 @@ def register_routes(app, db, bcrypt):
                         "name": g.name,
                         "email": g.email or "",
                         "phone": g.phone or "",
+                        "is_family_invited": g.is_family_invited or False,
                         "wishes": g.wishes or "",
                     }
                     for g in created_guests

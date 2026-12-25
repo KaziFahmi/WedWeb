@@ -14,6 +14,10 @@
     window.clearTimeout(finishTimerId);
   }
 
+  function syncHtmlSnapState(isOpen) {
+    document.documentElement.classList.toggle("invite-is-open", isOpen);
+  }
+
   function setEnvelopeOpen(open) {
     if (!shell || !openBtn) return;
     clearEnvelopeTimers();
@@ -28,6 +32,7 @@
       if (prefersReducedMotion) {
         shell.classList.remove("is-opening", "is-closing", "is-folding", "is-curtain-visible");
         shell.classList.add("is-open");
+        syncHtmlSnapState(true);
         openBtn.disabled = false;
         window.scrollTo({ top: 0, behavior: "instant" });
         return;
@@ -37,20 +42,18 @@
       shell.classList.remove("is-closing", "is-folding", "is-open");
       shell.classList.add("is-opening");
 
-      // 1. Flap opens + card rises, then quick curtain crossfade
       curtainTimerId = window.setTimeout(() => {
         shell.classList.add("is-curtain-visible");
       }, 760);
 
-      // 2. Swap right as the curtain reaches full opacity
       swapTimerId = window.setTimeout(() => {
         window.scrollTo({ top: 0, behavior: "instant" });
         shell.classList.remove("is-opening");
         shell.classList.add("is-open");
+        syncHtmlSnapState(true);
         shell.classList.remove("is-curtain-visible");
       }, 1040);
 
-      // 3. Release lock after curtain fades away
       finishTimerId = window.setTimeout(() => {
         openBtn.disabled = false;
         isTransitioning = false;
@@ -59,6 +62,7 @@
       if (isTransitioning && shell.classList.contains("is-closing")) return;
       openBtn.setAttribute("aria-expanded", "false");
       openBtn.disabled = true;
+      syncHtmlSnapState(false);
 
       if (prefersReducedMotion) {
         shell.classList.remove("is-open", "is-opening", "is-closing", "is-folding", "is-curtain-visible");
@@ -69,7 +73,6 @@
 
       isTransitioning = true;
 
-      // Fade chapters out in place, snap behind quick curtain, then fold envelope
       shell.classList.remove("is-open", "is-opening", "is-curtain-visible");
       shell.classList.add("is-closing");
 
@@ -92,9 +95,55 @@
     }
   }
 
+  syncHtmlSnapState(Boolean(shell?.classList.contains("is-open")));
+
   openBtn?.addEventListener("click", () => setEnvelopeOpen(true));
   closeButtons.forEach((btn) => {
     btn.addEventListener("click", () => setEnvelopeOpen(false));
+  });
+
+  // Smooth scroll for "Begin The Story" (.scroll-cue) and any in-chapter anchor links
+  const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+  document.querySelectorAll('#invitationChapters a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const hash = link.getAttribute("href");
+      if (!hash || hash === "#") return;
+
+      const target = document.querySelector(hash);
+      if (!target) return;
+
+      event.preventDefault();
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  });
+
+  // Animated downward arrow cues on chapters after the invocation (which already has "Begin The Story")
+  const chapters = Array.from(document.querySelectorAll("#invitationChapters .chapter"));
+
+  chapters.forEach((chapter, idx) => {
+    if (idx === 0 || chapter.querySelector(".scroll-cue")) return;
+    const nextChapter = chapters[idx + 1];
+    if (!nextChapter) return;
+    if (chapter.querySelector(".chapter-next-btn")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chapter-next-btn";
+    btn.setAttribute("aria-label", "Move to next section");
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>`;
+
+    btn.addEventListener("click", () => {
+      nextChapter.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+
+    chapter.appendChild(btn);
   });
 
   // Private Wishes (PUT to current invitation route when guest_pid is present)
@@ -247,8 +296,8 @@
   const gridEl = document.getElementById("countdownGrid");
   const statusEl = document.getElementById("countdownStatus");
 
-  const rawTarget = countdownPanel.dataset.target || "";
-  const targetMs = Date.parse(rawTarget);
+  const rawTarget = (countdownPanel.dataset.target || "").trim();
+  const targetMs = rawTarget ? Date.parse(rawTarget) : Number.NaN;
   const DAY_MS = 86400 * 1000;
 
   function showStatus(message) {
@@ -260,7 +309,7 @@
   }
 
   if (Number.isNaN(targetMs)) {
-    showStatus("Thursday, January 14, 2027 at 7:00 PM.");
+    showStatus("Celebration countdown unavailable.");
     return;
   }
 
@@ -292,7 +341,7 @@
       if (minsEl) minsEl.textContent = String(mins).padStart(2, "0");
       if (secsEl) secsEl.textContent = String(secs).padStart(2, "0");
     } catch {
-      showStatus("Thursday, January 14, 2027 at 7:00 PM.");
+      showStatus("Celebration countdown unavailable.");
     }
   }
 

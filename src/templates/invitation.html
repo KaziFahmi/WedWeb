@@ -3,7 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wedding Invitation — Fahmi Kazi Md & Eashrat Jahan</title>
+  {% set groom_full = (groom_full_name if groom_full_name is defined and groom_full_name else "Groom")|trim %}
+  {% set groom_given = (groom_given_name if groom_given_name is defined and groom_given_name else groom_full)|trim %}
+  {% set groom_init = (groom_initial if groom_initial is defined and groom_initial else (groom_full[:1] if groom_full else "G"))|trim %}
+  {% set groom_father = (groom_father_name if groom_father_name is defined and groom_father_name else "Father")|trim %}
+  {% set groom_mother = (groom_mother_name if groom_mother_name is defined and groom_mother_name else "Mother")|trim %}
+
+  {% set bride_full = (bride_full_name if bride_full_name is defined and bride_full_name else "Bride")|trim %}
+  {% set bride_given = (bride_given_name if bride_given_name is defined and bride_given_name else bride_full)|trim %}
+  {% set bride_init = (bride_initial if bride_initial is defined and bride_initial else (bride_full[:1] if bride_full else "B"))|trim %}
+  {% set bride_father = (bride_father_name if bride_father_name is defined and bride_father_name else "Father")|trim %}
+  {% set bride_mother = (bride_mother_name if bride_mother_name is defined and bride_mother_name else "Mother")|trim %}
+
+  {% set bride_parts = bride_full.rsplit(" ", 1) %}
+  {% set bride_prefix = bride_parts[0] if bride_parts|length > 1 else "" %}
+  {% set bride_last = bride_parts[-1] if bride_parts else bride_full %}
+
+  {% set groom_c_name = (groom_contact_name if groom_contact_name is defined and groom_contact_name else "Groom Contact")|trim %}
+  {% set groom_c_rel = (groom_contact_relation if groom_contact_relation is defined and groom_contact_relation else "Family")|trim %}
+  {% set groom_c_phone = (groom_contact_phone if groom_contact_phone is defined else "")|trim %}
+  {% set groom_c_tel = (groom_contact_tel if groom_contact_tel is defined else "")|trim %}
+  {% set groom_c_wa = groom_c_tel|replace("+", "") %}
+
+  {% set bride_c_name = (bride_contact_name if bride_contact_name is defined and bride_contact_name else "Bride Contact")|trim %}
+  {% set bride_c_rel = (bride_contact_relation if bride_contact_relation is defined and bride_contact_relation else "Family")|trim %}
+  {% set bride_c_phone = (bride_contact_phone if bride_contact_phone is defined else "")|trim %}
+  {% set bride_c_tel = (bride_contact_tel if bride_contact_tel is defined else "")|trim %}
+  {% set bride_c_wa = bride_c_tel|replace("+", "") %}
+
+  {% set display_date = (event_display_date if event_display_date is defined and event_display_date else "Event Date")|trim %}
+  {% set display_time = (event_display_time if event_display_time is defined and event_display_time else "Event Time")|trim %}
+  {% set footer_date = (event_footer_date if event_footer_date is defined and event_footer_date else display_date)|trim %}
+  {% set countdown_target = (event_countdown_target if event_countdown_target is defined else "")|trim %}
+  {% set slots = schedule_slots if schedule_slots is defined and schedule_slots else [] %}
+
+  {% set v_name = (venue_name if venue_name is defined and venue_name else "Venue")|trim %}
+  {% set v_address = (venue_address if venue_address is defined and venue_address else "Address")|trim %}
+  {% set v_maps_url = (venue_maps_url if venue_maps_url is defined else "")|trim %}
+
+  <title>Wedding Invitation — {{ groom_full }} & {{ bride_full }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,6 +52,8 @@
   {% set safe_name = (guest_name or "")|trim %}
   {% set safe_pid = guest_pid if guest_pid is defined and guest_pid is not none else "" %}
   {% set safe_wish = (guest_wish or "") if guest_wish is defined else "" %}
+  {% set raw_family_invited = family_invited if family_invited is defined else (is_family_invited if is_family_invited is defined else (guest_family_invited if guest_family_invited is defined else false)) %}
+  {% set family_invited_flag = raw_family_invited in [true, "true", "True", 1, "1"] %}
 
   <main class="invite-experience" id="inviteShell">
     <div class="envelope-reveal-curtain" id="envelopeCurtain" aria-hidden="true"></div>
@@ -63,19 +103,25 @@
 
           <!-- Card rising slightly from the envelope as it opens -->
           <div class="envelope-card-peek" aria-hidden="true">
-            <span class="peek-monogram">F & <span class="script-initial-cap">A</span></span>
+            <span class="peek-monogram">{{ groom_init }} & <span class="script-initial-cap">{{ bride_init }}</span></span>
           </div>
 
           <div class="envelope-address">
             <h1 class="guest-name">
               {% if personalized and safe_name %}
-                Hello {{ safe_name }}
+                Assalamua'laikum <br> {{ safe_name }}
               {% else %}
-                Warm Greetings
+                Assalamua'laikum
               {% endif %}
             </h1>
-            <p class="micro-label gold-text">You Are Invited</p>
-            <p class="address-pre">To the wedding celebration of Fahmi and Anne</p>
+            <p class="micro-label gold-text">
+              {% if family_invited_flag %}
+                You and Family are invited
+              {% else %}
+                You Are Invited
+              {% endif %}
+            </p>
+            <p class="address-pre">To the wedding celebration of {{ groom_given }} and {{ bride_given }}</p>
           </div>
 
           <button
@@ -84,7 +130,7 @@
             id="openEnvelopeBtn"
             aria-expanded="false"
             aria-controls="invitationChapters"
-            aria-label="{% if personalized and safe_name %}Open wedding invitation for {{ safe_name }}{% else %}Open wedding invitation{% endif %}"
+            aria-label="{% if personalized and safe_name %}Open wedding invitation for {{ safe_name }}{% if family_invited_flag %} and family{% endif %}{% else %}Open wedding invitation{% endif %}"
           >
             <svg class="seal-svg" viewBox="0 0 160 160" aria-hidden="true">
               <defs>
@@ -174,14 +220,14 @@
               />
 
               <text x="80" y="92" text-anchor="middle" class="seal-svg-text">
-                F & <tspan class="seal-cap-a">A</tspan>
+                {{ groom_init }} & <tspan class="seal-cap-a">{{ bride_init }}</tspan>
               </text>
             </svg>
           </button>
 
           <div class="envelope-footer-copy">
             <p class="tap-hint">Tap the wax seal to open</p>
-            <p class="couple-caption">Fahmi Kazi Md & Eashrat Jahan Anne</p>
+            <p class="couple-caption">{{ groom_full }} & {{ bride_full }}</p>
           </div>
         </div>
       </div>
@@ -202,31 +248,26 @@
             </defs>
 
             <g transform="translate(70, 78)" fill="none" stroke="url(#rosetteGold)" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Outer diamond finials -->
               <path d="M0 -68 L7 -54 L0 -46 L-7 -54 Z" stroke-width="1.15"/>
               <path d="M0 68 L7 54 L0 46 L-7 54 Z" stroke-width="1.15"/>
               <path d="M-54 0 L-42 -6 L-35 0 L-42 6 Z" stroke-width="1.15"/>
               <path d="M54 0 L42 -6 L35 0 L42 6 Z" stroke-width="1.15"/>
 
-              <!-- Primary 8-point star (two overlapping squares) -->
               <rect x="-27" y="-27" width="54" height="54" rx="2" stroke-width="1.25"/>
               <rect x="-27" y="-27" width="54" height="54" rx="2" transform="rotate(45)" stroke-width="1.25"/>
 
-              <!-- Secondary rotated lattice -->
               <rect x="-19" y="-19" width="38" height="38" transform="rotate(22.5)" stroke-width="0.95" opacity="0.85"/>
               <rect x="-19" y="-19" width="38" height="38" transform="rotate(67.5)" stroke-width="0.95" opacity="0.85"/>
 
-              <!-- Petal spurs reaching toward outer points -->
               <path d="M0 -27 L8 -44 L0 -54 L-8 -44 Z" stroke-width="0.95"/>
               <path d="M0 27 L8 44 L0 54 L-8 44 Z" stroke-width="0.95"/>
               <path d="M-27 0 L-38 -7 L-46 0 L-38 7 Z" stroke-width="0.95"/>
               <path d="M27 0 L38 -7 L46 0 L38 7 Z" stroke-width="0.95"/>
 
-              <!-- Inner medallion & center dot -->
               <circle r="13" stroke-width="1.1"/>
               <polygon points="0,-13 9.2,-9.2 13,0 9.2,9.2 0,13 -9.2,9.2 -13,0 -9.2,-9.2" stroke-width="0.85" opacity="0.8"/>
               <circle r="5" fill="#f5ede0" stroke-width="1"/>
-              <circle r="2" fill="#8c6827" stroke-none"/>
+              <circle r="2" fill="#8c6827" stroke="none"/>
             </g>
           </svg>
 
@@ -264,13 +305,15 @@
 
           <div class="couple-block">
             <div class="partner-row partner-row--groom">
-              <span class="script-name">Fahmi Kazi Md</span>
-              <span class="parentage">Son of Kazi Faizul Kabir & Faizun Nessa</span>
+              <span class="script-name">{{ groom_full }}</span>
+              <span class="parentage">Son of {{ groom_father }} & {{ groom_mother }}</span>
             </div>
             <div class="ornament-divider" aria-hidden="true"><span>&</span></div>
             <div class="partner-row partner-row--bride">
-              <span class="script-name">Eashrat Jahan <span class="script-initial-cap">A</span>nne</span>
-              <span class="parentage">Daughter of Mohammad Amadul Haque & Marufa Khatun</span>
+              <span class="script-name">
+                {% if bride_prefix %}{{ bride_prefix }} {% endif %}<span class="script-initial-cap">{{ bride_last[:1] }}</span>{{ bride_last[1:] }}
+              </span>
+              <span class="parentage">Daughter of {{ bride_father }} & {{ bride_mother }}</span>
             </div>
           </div>
 
@@ -282,25 +325,19 @@
       <section class="chapter theme-espresso datetime-chapter" id="datetimeChapter">
         <div class="chapter-inner">
           <p class="micro-label foil-text">Save The Date</p>
-          <h2 class="section-heading light-heading">Thursday, January 14, 2027</h2>
-          <p class="time-hero foil-text">At 7:00 PM</p>
+          <h2 class="section-heading light-heading">{{ display_date }}</h2>
+          <p class="time-hero foil-text">{{ display_time }}</p>
 
           <div class="schedule-columns" aria-label="Event Schedule">
-            <div class="schedule-item">
-              <span class="schedule-time">07:00 PM</span>
-              <span class="schedule-title">Welcome Ceremony</span>
-            </div>
-            <div class="schedule-item">
-              <span class="schedule-time">08:00 PM</span>
-              <span class="schedule-title">Dinner</span>
-            </div>
-            <div class="schedule-item">
-              <span class="schedule-time">09:00 PM</span>
-              <span class="schedule-title">Celebration</span>
-            </div>
+            {% for slot in slots %}
+              <div class="schedule-item">
+                <span class="schedule-time">{{ slot.time }}</span>
+                <span class="schedule-title">{{ slot.title }}</span>
+              </div>
+            {% endfor %}
           </div>
 
-          <div class="countdown-panel" data-target="2027-01-14T19:00:00+06:00" aria-live="polite">
+          <div class="countdown-panel" data-target="{{ countdown_target }}" aria-live="polite">
             <p class="micro-label foil-text">Counting Down Until The Celebration</p>
             <div class="countdown-row" id="countdownGrid">
               <div class="countdown-cell"><span id="cdDays">--</span><small>Days</small></div>
@@ -322,18 +359,19 @@
           <p class="micro-label gold-text">The Venue</p>
           <div class="venue-stationery">
             <div class="pin-mark" aria-hidden="true">◆</div>
-            <h2 class="venue-name">Blue Sky Convention Hall</h2>
-            <p class="venue-address">Begum Rokeya Avenue, Agargaon, Dhaka</p>
-            <div class="hairline-rule" aria-hidden="true"></div>
-            <p class="venue-note">Your presence will make our day complete.</p>
-            <a
-              class="editorial-btn foil-btn"
-              href="https://maps.app.goo.gl/MYzJLfi2MMGY6hpUA"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Location on Map
-            </a>
+            <h2 class="venue-name">{{ v_name }}</h2>
+            <p class="venue-address">{{ v_address }}</p>
+            {% if v_maps_url %}
+              <div class="hairline-rule" aria-hidden="true"></div>
+              <a
+                class="editorial-btn foil-btn"
+                href="{{ v_maps_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Location on Map
+              </a>
+            {% endif %}
           </div>
         </div>
       </section>
@@ -348,23 +386,31 @@
           <div class="contacts-grid">
             <article class="contact-row">
               <div class="contact-meta">
-                <h3>Kazi Ifrat</h3>
-                <p>Groom’s Sister · +880 1676-103236</p>
+                <h3>{{ groom_c_name }}</h3>
+                <p>{{ groom_given }}’s {{ groom_c_rel }}{% if groom_c_phone %} · {{ groom_c_phone }}{% endif %}</p>
               </div>
               <div class="contact-links">
-                <a class="hairline-btn" href="tel:+8801676103236">Call</a>
-                <a class="hairline-btn" href="https://wa.me/8801676103236" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                {% if groom_c_tel %}
+                  <a class="hairline-btn" href="tel:{{ groom_c_tel }}">Call</a>
+                {% endif %}
+                {% if groom_c_wa %}
+                  <a class="hairline-btn" href="https://wa.me/{{ groom_c_wa }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                {% endif %}
               </div>
             </article>
 
             <article class="contact-row">
               <div class="contact-meta">
-                <h3>Taohidul Islam</h3>
-                <p>Bride’s Brother · +880 1601-794808</p>
+                <h3>{{ bride_c_name }}</h3>
+                <p>{{ bride_given }}’s {{ bride_c_rel }}{% if bride_c_phone %} · {{ bride_c_phone }}{% endif %}</p>
               </div>
               <div class="contact-links">
-                <a class="hairline-btn" href="tel:+8801601794808">Call</a>
-                <a class="hairline-btn" href="https://wa.me/8801601794808" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                {% if bride_c_tel %}
+                  <a class="hairline-btn" href="tel:{{ bride_c_tel }}">Call</a>
+                {% endif %}
+                {% if bride_c_wa %}
+                  <a class="hairline-btn" href="https://wa.me/{{ bride_c_wa }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                {% endif %}
               </div>
             </article>
           </div>
@@ -381,10 +427,10 @@
         >
           <div class="chapter-inner">
             <div id="wishComposeView">
-              <p class="micro-label foil-text">Leave A Private Note</p>
+              <p class="micro-label foil-text">Leave A Private Message</p>
               <h2 class="section-heading light-heading">Send Your Wishes</h2>
               <p class="section-lead light-lead">
-                Sending as {{ safe_name }}. Your note stays private for Fahmi, Anne, and the admin dashboard.
+                Sending as {{ safe_name }}. Your message stays private for {{ groom_given }} and {{ bride_given }}.
               </p>
 
               <form class="editorial-form" id="wishForm" method="post" action="#" novalidate>
@@ -424,7 +470,7 @@
             </div>
 
             <footer class="chapter-footer">
-              <p>Fahmi Kazi Md & Eashrat Jahan Anne · January 14, 2027</p>
+              <p>{{ groom_full }} & {{ bride_full }} <span class="footer-sep" aria-hidden="true">·</span> <span class="footer-date">{{ footer_date }}</span></p>
               <button type="button" class="ghost-action close-envelope-btn">Fold Envelope Again</button>
             </footer>
           </div>
@@ -435,11 +481,11 @@
             <p class="micro-label foil-text">With Gratitude</p>
             <h2 class="section-heading light-heading">We Look Forward To Hosting You</h2>
             <p class="section-lead light-lead">
-              For personal notes or RSVPs, reach out to Fahmi, Anne, or either family contact above.
+              For personal notes or RSVPs, reach out to {{ groom_given }}, {{ bride_given }}, or either family contact above.
             </p>
 
             <footer class="chapter-footer">
-              <p>Fahmi Kazi Md & Eashrat Jahan Anne · January 14, 2027</p>
+              <p>{{ groom_full }} & {{ bride_full }} <span class="footer-sep" aria-hidden="true">·</span> <span class="footer-date">{{ footer_date }}</span></p>
               <button type="button" class="ghost-action close-envelope-btn">Fold Envelope Again</button>
             </footer>
           </div>

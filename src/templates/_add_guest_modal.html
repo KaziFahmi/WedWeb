@@ -5,7 +5,7 @@
         <p class="eyebrow">New Invitation</p>
         <h2 class="dialog-title" id="addGuestModalTitle">Add Guest</h2>
       </div>
-      <button type="button" class="dialog-close" id="closeAddGuestModalBtn" aria-label="Close modal">&times;</button>
+      <button type="button" class="dialog-close" id="closeAddGuestModalBtn" aria-label="Close modal">×</button>
     </div>
 
     <div class="dialog-alert" id="addGuestModalAlert" role="alert" hidden></div>
@@ -44,6 +44,15 @@
             maxlength="40"
             placeholder="+880 1XXX-XXXXXX"
           >
+        </label>
+
+        <label class="field-check field-span-2" for="addGuestFamilyInvitedInput">
+          <input
+            type="checkbox"
+            id="addGuestFamilyInvitedInput"
+            name="is_family_invited"
+          >
+          <span>Invite family</span>
         </label>
       </div>
 

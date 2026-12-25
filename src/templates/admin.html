@@ -85,6 +85,7 @@
           >
             {% for guest in guests %}
               {% set row_sl = offset + loop.index %}
+              {% set family_flag = "true" if guest.is_family_invited else "false" %}
               <tr
                 class="guest-row"
                 data-pid="{{ guest.pid }}"
@@ -94,6 +95,7 @@
                 data-email="{{ guest.email or '' }}"
                 data-phone="{{ guest.phone or '' }}"
                 data-wish="{{ guest.wishes or '' }}"
+                data-family-invited="{{ family_flag }}"
               >
                 <td class="col-sl" data-label="Sl">{{ row_sl }}</td>
                 <td class="col-name" data-label="Name">{{ guest.name }}</td>

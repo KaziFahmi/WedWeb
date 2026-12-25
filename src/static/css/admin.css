@@ -163,6 +163,38 @@ body.admin-body {
   border-color: var(--gold);
 }
 
+.field-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  background: var(--cream);
+  cursor: pointer;
+  user-select: none;
+}
+
+.field-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.field-check input[type="checkbox"]:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.field-check span {
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
 .btn-gold {
   padding: 13px 20px;
   border: 0;
@@ -509,7 +541,6 @@ dialog.admin-dialog::backdrop {
 .field-span-2 {
   grid-column: 1 / -1;
 }
-
 
 .field input[readonly],
 .field input:disabled {

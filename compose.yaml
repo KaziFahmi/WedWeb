@@ -1,0 +1,15 @@
+services:
+  wedweb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: "wedweb"
+    container_name: "wedweb"
+    restart: "unless-stopped"
+    ports:
+      - "5000:5000"
+    volumes:
+      - "/path/to/wedweb-data:/wedweb/src/instance" # edit before deploying
+    environment:
+      - FLASK_APP=run.py
+    network_mode: "bridge"

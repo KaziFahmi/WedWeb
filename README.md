@@ -2,8 +2,6 @@ This is a wedding invitation website that I built for personal use
 
 ## Installation
 
-### Steps if you have docker available
-
 Clone the repository
 ```bash
 git clone https://github.com/KaziFahmi/WedWeb.git
@@ -12,6 +10,14 @@ Go into the project directory
 ```bash
 cd WedWeb
 ```
+Create the .env file by copying the .env.example file
+```bash
+cp .env.example .env
+```
+Then, edit the .env file to configure the website. This step is VERY important because all the details of the invitation page come from the .env file. Only once the .env file is prepared should one install it.
+
+### Steps if you have docker available
+
 Build the docker image
 ```bash
 docker build --tag wedweb .
@@ -22,14 +28,7 @@ docker run -d -p 5000:5000 wedweb
 ```
 
 ### Steps if you have python3 and pip3 available
-Clone the repository
-```bash
-git clone https://github.com/KaziFahmi/WedWeb.git
-```
-Go into the project directory
-```bash
-cd WedWeb
-```
+
 Install dependencies
 ```bash
 pip3 install -r requirements.txt

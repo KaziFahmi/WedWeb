@@ -5,7 +5,7 @@
         <p class="eyebrow" id="guestModalEyebrow">Guest Record</p>
         <h2 class="dialog-title" id="guestModalTitle">Guest Details</h2>
       </div>
-      <button type="button" class="dialog-close" id="closeGuestModalBtn" aria-label="Close modal">&times;</button>
+      <button type="button" class="dialog-close" id="closeGuestModalBtn" aria-label="Close modal">×</button>
     </div>
 
     <div class="dialog-alert" id="guestModalAlert" role="alert" hidden></div>
@@ -32,6 +32,16 @@
         <label class="field">
           <span>Phone (Optional)</span>
           <input type="text" id="guestPhoneInput" name="phone" placeholder="—" maxlength="40" readonly>
+        </label>
+
+        <label class="field-check field-span-2" for="guestFamilyInvitedInput">
+          <input
+            type="checkbox"
+            id="guestFamilyInvitedInput"
+            name="is_family_invited"
+            disabled
+          >
+          <span>Invite family</span>
         </label>
       </div>
 

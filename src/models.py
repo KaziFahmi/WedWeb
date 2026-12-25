@@ -25,7 +25,8 @@ class Guest(db.Model):
     email = db.Column(db.String)
     phone = db.Column(db.String)
     wishes = db.Column(db.String)
+    is_family_invited = db.Column(db.Boolean, nullable=False, default=False)
 
     def __repr__(self):
-        return f'Guest: Name = {self.name}, Email: {self.email}, Phone: {self.phone}'
+        return f'Guest: Name = {self.name}, Email: {self.email}, Phone: {self.phone}, Family_Invited: {self.is_family_invited}'
     
