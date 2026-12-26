@@ -9,7 +9,4 @@ COPY . .
 
 WORKDIR /wedweb/src
 
-RUN flask db upgrade
-RUN flask seed-admin
-
 CMD ["python3", "run.py"]
