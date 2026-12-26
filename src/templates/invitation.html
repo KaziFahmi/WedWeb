@@ -116,12 +116,12 @@
             </h1>
             <p class="micro-label gold-text">
               {% if family_invited_flag %}
-                You and Family are invited
+                You and Your Family are Invited
               {% else %}
                 You Are Invited
               {% endif %}
             </p>
-            <p class="address-pre">To the wedding celebration of {{ groom_given }} and {{ bride_given }}</p>
+            <p class="address-pre">To the wedding celebration of <span class="address-couple">{{ groom_given }} and {{ bride_given }}</span></p>
           </div>
 
           <button
@@ -130,7 +130,7 @@
             id="openEnvelopeBtn"
             aria-expanded="false"
             aria-controls="invitationChapters"
-            aria-label="{% if personalized and safe_name %}Open wedding invitation for {{ safe_name }}{% if family_invited_flag %} and family{% endif %}{% else %}Open wedding invitation{% endif %}"
+            aria-label="{% if personalized and safe_name %}Open wedding invitation for {{ safe_name }}{% if family_invited_flag %} and your family{% endif %}{% else %}Open wedding invitation{% endif %}"
           >
             <svg class="seal-svg" viewBox="0 0 160 160" aria-hidden="true">
               <defs>
