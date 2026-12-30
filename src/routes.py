@@ -6,11 +6,11 @@ from sqlalchemy.exc import IntegrityError
 from pathlib import Path
 
 def register_routes(app, db, bcrypt):
-    @app.route("/", methods=['GET', 'POST'])
+    @app.route("/", methods=["GET", "POST"])
     def index():
-        if request.method == 'GET':
-            return render_template("index.html")
-        
+        if request.method == "GET":
+            return render_template("index.html", **_invitation_context())
+
         payload = request.get_json(silent=True) or {}
         raw_query = payload.get("query")
         if not isinstance(raw_query, str):
@@ -114,7 +114,7 @@ def register_routes(app, db, bcrypt):
     @app.route("/login", methods=['GET', 'POST'])
     def login():
         if request.method == 'GET':
-            return render_template("login.html")
+            return render_template("login.html", **_invitation_context())
         elif request.method == 'POST':
             username = "admin"
             password = request.form.get("password", "")
@@ -140,7 +140,7 @@ def register_routes(app, db, bcrypt):
     @login_required
     def change_password():
         if request.method == 'GET':
-            return render_template("change_password.html")
+            return render_template("change_password.html", **_invitation_context())
         elif request.method == 'POST':
             username = "admin"
             current_password = request.form.get("current_password", "")

@@ -1,0 +1,30 @@
+{% set _guest = (guest_name if guest_name is defined and guest_name else "")|trim %}
+{% set _og_title = (
+  "Invitation for " ~ _guest ~ " — " ~ groom_given_name ~ " & " ~ bride_given_name
+  if _guest
+  else "Wedding Invitation — " ~ groom_given_name ~ " & " ~ bride_given_name
+) %}
+{% set _desc_base = groom_full_name ~ " & " ~ bride_full_name ~ " invite you to celebrate their wedding." %}
+{% set _desc_extra = [] %}
+{% if event_display_date %}{% set _ = _desc_extra.append(event_display_date) %}{% endif %}
+{% if venue_name %}{% set _ = _desc_extra.append(venue_name) %}{% endif %}
+{% set _og_description = og_description|default(_desc_base ~ (" " ~ (_desc_extra | join(" · ")) if _desc_extra else "")) %}
+
+{% set _og_image = url_for("static", filename="images/og-invitation.png", _external=True) %}
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ groom_given_name }} &amp; {{ bride_given_name }}">
+<meta property="og:title" content="{{ _og_title }}">
+<meta property="og:description" content="{{ _og_description }}">
+<meta property="og:url" content="{{ request.url }}">
+<meta property="og:image" content="{{ _og_image }}">
+<meta property="og:image:secure_url" content="{{ _og_image }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wedding invitation for {{ groom_full_name }} and {{ bride_full_name }}">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ _og_title }}">
+<meta name="twitter:description" content="{{ _og_description }}">
+<meta name="twitter:image" content="{{ _og_image }}">

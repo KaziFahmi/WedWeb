@@ -3,24 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wedding Invitation Lookup — Fahmi Kazi Md & Eashrat Jahan</title>
+  {% set groom_full = (groom_full_name if groom_full_name is defined and groom_full_name else "Groom")|trim %}
+  {% set bride_full = (bride_full_name if bride_full_name is defined and bride_full_name else "Bride")|trim %}
+  {% set groom_given = (groom_given_name if groom_given_name is defined and groom_given_name else groom_full)|trim %}
+  {% set bride_given = (bride_given_name if bride_given_name is defined and bride_given_name else bride_full)|trim %}
+  <title>Wedding Invitation Lookup — {{ groom_full }} & {{ bride_full }}</title>
+  {% include "partials/og_meta.html" %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
 </head>
 <body class="lookup-body">
   <main class="lookup-shell">
     <section class="lookup-card" aria-labelledby="lookupTitle">
       <p class="micro-label foil-text">Wedding Celebration</p>
-      <h1 class="couple-script" id="lookupTitle">Fahmi & Anne</h1>
-      <p class="couple-full">Fahmi Kazi Md & Eashrat Jahan</p>
+      <h1 class="couple-script" id="lookupTitle">
+        {{ groom_given }} &
+        {% if bride_given and bride_given[:1]|upper == "A" %}
+          <span class="script-initial-cap">{{ bride_given[:1] }}</span>{{ bride_given[1:] }}
+        {% else %}
+          {{ bride_given }}
+        {% endif %}
+      </h1>
+      <p class="couple-full">{{ groom_full }} & {{ bride_full }}</p>
 
       <div class="hairline-rule" aria-hidden="true"></div>
 
       <p class="lookup-intro">
-        This is the private invitation portal for the wedding of Fahmi and Anne. Enter your exact
-        full name, email address, or phone number below to check if your invitation is ready.
+        This is the private invitation portal for the wedding of {{ groom_given }} and
+        {{ bride_given }}. Enter your exact full name, email address, or phone number below to
+        check if your invitation is ready.
       </p>
 
       <form class="lookup-form" id="lookupForm" novalidate>
@@ -64,8 +77,8 @@
         <h2 class="result-heading">No matching invitation was found</h2>
         <p class="result-copy">
           We only show results for an exact match on name, email, or phone number so guest details
-          stay private. If you haven’t received an invitation yet, please reach out to Fahmi or
-          Anne directly.
+          stay private. If you haven’t received an invitation yet, please reach out to
+          {{ groom_given }} or {{ bride_given }} directly.
         </p>
       </section>
 

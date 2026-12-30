@@ -73,6 +73,16 @@ body.lookup-body {
   font-weight: 400;
   line-height: 1.05;
   color: var(--cream);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0, "calt" 0;
+}
+
+.script-initial-cap {
+  font-family: "Alex Brush", "Great Vibes", cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: 0;
 }
 
 .couple-full {

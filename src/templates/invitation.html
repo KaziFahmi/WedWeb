@@ -42,6 +42,7 @@
   {% set v_maps_url = (venue_maps_url if venue_maps_url is defined else "")|trim %}
 
   <title>Wedding Invitation — {{ groom_full }} & {{ bride_full }}</title>
+  {% include "partials/og_meta.html" %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
