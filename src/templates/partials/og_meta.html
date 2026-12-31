@@ -1,8 +1,8 @@
 {% set _guest = (guest_name if guest_name is defined and guest_name else "")|trim %}
 {% set _og_title = (
-  groom_given_name ~ " & " ~ bride_given_name ~ " | Wedding Invitation for " ~ _guest
+  "Wedding Invitation for " ~ _guest
   if _guest
-  else groom_given_name ~ " & " ~ bride_given_name ~ " | Wedding Invitation"
+  else "Wedding Invitation"
 ) %}
 {% set _og_description = og_description|default("Invitation to " ~ groom_given_name ~ " and " ~ bride_given_name ~ "'s Wedding Celebration. Visit the link to view details.") %}
 
