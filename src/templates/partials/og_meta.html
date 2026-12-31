@@ -4,11 +4,7 @@
   if _guest
   else "Wedding Invitation — " ~ groom_given_name ~ " & " ~ bride_given_name
 ) %}
-{% set _desc_base = groom_full_name ~ " & " ~ bride_full_name ~ " invite you to celebrate their wedding." %}
-{% set _desc_extra = [] %}
-{% if event_display_date %}{% set _ = _desc_extra.append(event_display_date) %}{% endif %}
-{% if venue_name %}{% set _ = _desc_extra.append(venue_name) %}{% endif %}
-{% set _og_description = og_description|default(_desc_base ~ (" " ~ (_desc_extra | join(" · ")) if _desc_extra else "")) %}
+{% set _og_description = og_description|default(groom_full_name ~ " and " ~ bride_full_name ~ " invite you to their wedding.") %}
 
 {% set _og_image = url_for("static", filename="images/og-invitation.png", _external=True) %}
 
