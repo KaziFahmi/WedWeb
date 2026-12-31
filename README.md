@@ -16,15 +16,11 @@ cp .env.example .env
 ```
 Then, edit the .env file to configure the website. This step is VERY important because all the details of the invitation page come from the .env file. Only once the .env file is prepared should one install it.
 
-### Steps if you have docker available
-
-Build the docker image
+### Steps if you have docker compose available
+Edit the compose.yaml file to change the volume binding to your preferred directory.
+Build the docker image and deploy the container
 ```bash
-docker build --tag wedweb .
-```
-Deploy the container
-```bash
-docker run -d -p 5000:5000 wedweb
+docker compose up -d --build
 ```
 
 ### Steps if you have python3 and pip3 available
