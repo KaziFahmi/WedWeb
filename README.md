@@ -18,6 +18,7 @@ Then, edit the .env file to configure the website. This step is VERY important b
 
 ### Steps if you have docker compose available
 Edit the compose.yaml file to change the volume binding to your preferred directory.
+
 Build the docker image and deploy the container
 ```bash
 docker compose up -d --build
