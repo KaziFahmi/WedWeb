@@ -4,7 +4,7 @@
   if _guest
   else "Wedding Invitation — " ~ groom_given_name ~ " & " ~ bride_given_name
 ) %}
-{% set _og_description = og_description|default(groom_full_name ~ " and " ~ bride_full_name ~ " invite you to their wedding.") %}
+{% set _og_description = og_description|default("Invitation to " ~ groom_given_name ~ " and " ~ bride_given_name ~ "'s wedding celebration.") %}
 
 {% set _og_image = url_for("static", filename="images/og-invitation.png", _external=True) %}
 
@@ -12,6 +12,7 @@
 <meta property="og:site_name" content="{{ groom_given_name }} &amp; {{ bride_given_name }}">
 <meta property="og:title" content="{{ _og_title }}">
 <meta property="og:description" content="{{ _og_description }}">
+<meta name="description" content="{{ _og_description }}">
 <meta property="og:url" content="{{ request.url }}">
 <meta property="og:image" content="{{ _og_image }}">
 <meta property="og:image:secure_url" content="{{ _og_image }}">
